@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ClipboardCheck, Download } from 'lucide-react';
+import { ChevronDown, ClipboardCheck, Download } from 'lucide-react';
 import { META_COMPETENCES, PARTS, UNITS, getUnit, outcomesOfMeta, unitsOfPart } from '../../content';
 import { distribution, levelOf, progressRatio, statusOf } from '../../domain/progress';
 import { Button, EmptyState, FilterGroup, MasteryStack, ProgressBar, UnitTag } from '../../components/ui';
 import { buildResultsCsv, exportResults } from '../../lib/exportCsv';
 import { PART_THEME, cx, formatDate, pct } from '../../lib/theme';
 import { DEMO_OPEN_UNITS } from '../../services/studentData';
-import type { ProductionState } from '../../services/teacherData';
+import type { ProductionCopy, ProductionState } from '../../services/teacherData';
 import { useTeacher } from '../../state/useTeacher';
 import { TeacherPageHeader } from './TeacherDashboard';
 
@@ -157,6 +157,7 @@ export function TeacherProductions() {
   const [filter, setFilter] = useState<'toutes' | ProductionState>('toutes');
   // Démonstration : statut gardé pendant la session. Site en ligne : enregistré dans les données de l'élève.
   const [corrected, setCorrected] = useState<Record<string, ProductionState>>({});
+  const [openId, setOpenId] = useState<string | null>(null);
   const state = (id: string, base: ProductionState) => corrected[id] ?? base;
   const list = [...t.productions]
     .filter((p) => filter === 'toutes' || state(p.id, p.state) === filter)
@@ -187,7 +188,8 @@ export function TeacherProductions() {
             const s = name(p.studentId);
             const st = state(p.id, p.state);
             return (
-              <li key={p.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:px-5">
+              <li key={p.id}>
+              <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:px-5">
                 <UnitTag unit={getUnit(p.unitId)!} />
                 <div className="flex-1">
                   <p className="text-[0.93rem] font-bold">{p.label}</p>
@@ -198,6 +200,18 @@ export function TeacherProductions() {
                     · {s?.className} · rendue le {formatDate(p.submittedAt)}
                   </p>
                 </div>
+                {p.copy && (
+                  <Button
+                    variant="secondary"
+                    className="min-h-10 px-4 text-[0.85rem]"
+                    aria-expanded={openId === p.id}
+                    aria-controls={`copie-${p.id}`}
+                    onClick={() => setOpenId(openId === p.id ? null : p.id)}
+                  >
+                    {openId === p.id ? 'Fermer' : 'Lire la copie'}
+                    <ChevronDown className={cx('size-4 transition-transform', openId === p.id && 'rotate-180')} aria-hidden />
+                  </Button>
+                )}
                 <Button
                   variant={st === 'a-corriger' ? 'primary' : 'secondary'}
                   className="min-h-10 px-4 text-[0.85rem]"
@@ -209,6 +223,8 @@ export function TeacherProductions() {
                 >
                   {st === 'a-corriger' ? 'Marquer corrigée' : 'Corrigée ✓ — annuler'}
                 </Button>
+              </div>
+              {p.copy && openId === p.id && <CopyView id={`copie-${p.id}`} copy={p.copy} />}
               </li>
             );
           })}
@@ -219,6 +235,38 @@ export function TeacherProductions() {
           Unités concernées : {UNITS.filter((u) => DEMO_OPEN_UNITS.includes(u.id)).map((u) => u.title).join(' · ')}. Le statut de correction n’est pas
           enregistré (démonstration).
         </p>
+      )}
+    </div>
+  );
+}
+
+/** Copie d'un élève : consigne, réponses rédigées, points qu'il devait vérifier avant de rendre. */
+export function CopyView({ id, copy }: { id: string; copy: ProductionCopy }) {
+  return (
+    <div id={id} className="mx-4 mb-4 flex flex-col gap-4 rounded-2xl border border-line bg-paper p-4 sm:mx-5 sm:p-5">
+      <div>
+        <p className="text-[0.75rem] font-bold uppercase tracking-wide text-ink-3">{copy.activityLabel} · Consigne</p>
+        <p className="mt-1 text-[0.9rem] text-ink-2">{copy.instructions}</p>
+      </div>
+      {copy.responses.map((r, i) => (
+        <div key={i}>
+          <p className="text-[0.85rem] font-bold">{r.label}</p>
+          {r.text ? (
+            <p className="mt-1 whitespace-pre-wrap rounded-xl border border-line bg-white p-3 text-[0.95rem] leading-relaxed">{r.text}</p>
+          ) : (
+            <p className="mt-1 text-[0.88rem] italic text-ink-3">Pas de réponse.</p>
+          )}
+        </div>
+      ))}
+      {copy.selfCheck.length > 0 && (
+        <div>
+          <p className="text-[0.75rem] font-bold uppercase tracking-wide text-ink-3">Points que l’élève devait vérifier</p>
+          <ul className="mt-1 list-disc pl-5 text-[0.85rem] text-ink-2">
+            {copy.selfCheck.map((c, i) => (
+              <li key={i}>{c}</li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );

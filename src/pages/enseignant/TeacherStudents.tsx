@@ -1,3 +1,4 @@
+import { CopyView } from './TeacherTracking';
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, ArrowRight, ClipboardCheck, RotateCcw, Search, UserRound } from 'lucide-react';
@@ -317,7 +318,8 @@ export function TeacherStudentDetail() {
         ) : (
           <ul className="card divide-y divide-line">
             {prods.map((p) => (
-              <li key={p.id} className="flex items-center gap-3 p-4">
+              <li key={p.id}>
+              <div className="flex items-center gap-3 p-4">
                 <UnitTag unit={getUnit(p.unitId)!} />
                 <span className="flex-1 text-[0.92rem]">
                   {p.label}
@@ -326,6 +328,13 @@ export function TeacherStudentDetail() {
                 <span className={cx('rounded-full px-2.5 py-1 text-[0.78rem] font-bold', p.state === 'a-corriger' ? 'bg-p2-soft text-p2-dark' : 'bg-p1-soft text-p1-dark')}>
                   {p.state === 'a-corriger' ? 'À corriger' : 'Corrigée'}
                 </span>
+              </div>
+              {p.copy && (
+                <details className="group">
+                  <summary className="mx-4 mb-3 inline-block cursor-pointer text-[0.85rem] font-bold text-ink-2 underline">Lire la copie</summary>
+                  <CopyView id={`copie-${p.id}`} copy={p.copy} />
+                </details>
+              )}
               </li>
             ))}
           </ul>

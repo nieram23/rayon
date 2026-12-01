@@ -1,3 +1,4 @@
+import type { OpenActivity } from '../domain/chapter';
 import { describe, expect, it } from 'vitest';
 import { CHAPTERS } from '../content/chapters';
 import { allActivities } from '../domain/check';
@@ -56,5 +57,21 @@ describe('espace enseignant : vraies données', () => {
       ['lea', 'mastery', t.masteryOf('lea')],
       ['lea', PRODUCTION_STATE_KEY, { [open.id]: 'corrigee' }],
     ]);
+  });
+});
+
+describe('copies des productions rendues', () => {
+  it('donne à l’enseignant la consigne et les réponses rédigées de l’élève', () => {
+    const open = allActivities(CHAPTERS.d01).find((a) => a.kind === 'open') as OpenActivity;
+    const values = Object.fromEntries(open.prompts.map((p, i) => [p.id, i === 0 ? 'Bonjour Monsieur,\nvoici mon analyse.' : '']));
+    const t = new RealTeacherData(
+      [{ id: 'e1', username: 'a.fick', displayName: 'Antonia FICK', classLabel: 'TPRO', role: 'student', createdAt: '', lastSeenAt: null }],
+      [{ userId: 'e1', key: 'answers.d01', value: { answers: { [open.id]: { values, attempts: 0, helpsUsed: 0, submitted: true, updatedAt: '2026-12-01T09:00:00Z' } }, visited: [], selfAssessment: {}, lastVisitedAt: '2026-12-01T09:00:00Z' }, updatedAt: '' }],
+      null,
+    );
+    const [p] = t.productions();
+    expect(p.copy?.instructions).toBe(open.instructions);
+    expect(p.copy?.responses[0]).toEqual({ label: open.prompts[0].label, text: 'Bonjour Monsieur,\nvoici mon analyse.' });
+    expect(p.copy?.responses).toHaveLength(open.prompts.length);
   });
 });

@@ -36,6 +36,15 @@ export interface DemoProduction {
   kind: string;
   submittedAt: string;
   state: ProductionState;
+  /** Copie de l'élève (site en ligne) : consigne, réponses rédigées, points d'autovérification. */
+  copy?: ProductionCopy;
+}
+
+export interface ProductionCopy {
+  activityLabel: string;
+  instructions: string;
+  responses: Array<{ label: string; text: string }>;
+  selfCheck: string[];
 }
 
 export interface DemoDifficulty {

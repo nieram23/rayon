@@ -95,6 +95,15 @@ export class RealTeacherData implements TeacherDataSource {
               kind: `${a.label} · ${a.title}`,
               submittedAt: ans.updatedAt,
               state: states[a.id] ?? 'a-corriger',
+              copy: {
+                activityLabel: a.label,
+                instructions: a.instructions,
+                responses: a.prompts.map((pr) => {
+                  const v = ans.values?.[pr.id];
+                  return { label: pr.label, text: (Array.isArray(v) ? v.join('\n') : (v ?? '')).trim() };
+                }),
+                selfCheck: a.selfCheck,
+              },
             });
           }
           if (!hardest) {
