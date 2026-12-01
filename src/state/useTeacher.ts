@@ -3,6 +3,7 @@ import { ALL_OUTCOMES, UNITS } from '../content';
 import { levelOf, needsWork, summarize } from '../domain/progress';
 import { teacherData, type ProductionState } from '../services/teacherData';
 import { useApp } from './AppContext';
+import type { Proposal } from '../domain/proposal';
 import { useTeacherSource } from './TeacherSource';
 
 /** Vue enseignant agrégée. Recalculée quand l'enseignant modifie un niveau. */
@@ -24,6 +25,8 @@ export function useTeacher() {
         difficulties: [],
         setLevel: () => undefined,
         setProductionState: (_id: string, _s: ProductionState) => undefined,
+        setProductionGrade: (_id: string, _g: number | null) => undefined,
+        proposalOf: (_s: string, _o: string): Proposal | null => null,
         resetOverrides: () => undefined,
       };
     }
@@ -57,6 +60,13 @@ export function useTeacher() {
           real.touch();
         }
       },
+      setProductionGrade: (id: string, grade: number | null) => {
+        if (real?.source?.setProductionGrade) {
+          void real.source.setProductionGrade(id, grade).catch(() => real.reload());
+          real.touch();
+        }
+      },
+      proposalOf: (studentId: string, outcomeId: string): Proposal | null => teacherData.proposalOf?.(studentId, outcomeId) ?? null,
       resetOverrides: () => {
         teacherData.resetOverrides();
         bumpTeacher();

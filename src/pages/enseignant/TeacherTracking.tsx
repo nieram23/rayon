@@ -139,6 +139,13 @@ export function TeacherCompetences() {
                     <p className="mt-1 text-[0.75rem] text-ink-3">
                       {d.total - d.ne}/{d.total} évalués · {d.l1 + d.l2} à retravailler
                     </p>
+                    <PendingProposals
+                      items={students.flatMap((st) => {
+                        const pr = t.proposalOf(st.id, outcome.id);
+                        const done = st.mastery.find((m) => m.outcomeId === outcome.id && m.origin === 'enseignant');
+                        return pr?.ready && done?.level !== pr.level ? [{ id: st.id, name: st.pseudo, level: pr.level }] : [];
+                      })}
+                    />
                   </div>
                 </li>
               );
@@ -198,6 +205,7 @@ export function TeacherProductions() {
                       {s?.pseudo}
                     </Link>{' '}
                     · {s?.className} · rendue le {formatDate(p.submittedAt)}
+                    {p.grade !== undefined && <strong className="ml-2 rounded-full bg-p1-soft px-2 py-0.5 text-p1-dark">{formatGrade(p.grade)}/5</strong>}
                   </p>
                 </div>
                 {p.copy && (
@@ -218,13 +226,24 @@ export function TeacherProductions() {
                   onClick={() => {
                     const next = st === 'a-corriger' ? 'corrigee' : 'a-corriger';
                     setCorrected((c) => ({ ...c, [p.id]: next }));
+                    if (next === 'a-corriger' && p.grade !== undefined) t.setProductionGrade(p.id, null);
                     t.setProductionState(p.id, next);
                   }}
                 >
                   {st === 'a-corriger' ? 'Marquer corrigée' : 'Corrigée ✓ — annuler'}
                 </Button>
               </div>
-              {p.copy && openId === p.id && <CopyView id={`copie-${p.id}`} copy={p.copy} />}
+              {p.copy && openId === p.id && (
+                <CopyView
+                  id={`copie-${p.id}`}
+                  copy={p.copy}
+                  grade={p.grade}
+                  onGrade={(g) => {
+                    setCorrected((c) => ({ ...c, [p.id]: g === null ? c[p.id] ?? p.state : 'corrigee' }));
+                    t.setProductionGrade(p.id, g);
+                  }}
+                />
+              )}
               </li>
             );
           })}
@@ -241,7 +260,9 @@ export function TeacherProductions() {
 }
 
 /** Copie d'un élève : consigne, réponses rédigées, points qu'il devait vérifier avant de rendre. */
-export function CopyView({ id, copy }: { id: string; copy: ProductionCopy }) {
+const formatGrade = (g: number) => String(g).replace('.', ',');
+
+export function CopyView({ id, copy, grade, onGrade }: { id: string; copy: ProductionCopy; grade?: number; onGrade?: (g: number | null) => void }) {
   return (
     <div id={id} className="mx-4 mb-4 flex flex-col gap-4 rounded-2xl border border-line bg-paper p-4 sm:mx-5 sm:p-5">
       <div>
@@ -268,6 +289,54 @@ export function CopyView({ id, copy }: { id: string; copy: ProductionCopy }) {
           </ul>
         </div>
       )}
+      {onGrade && (
+        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4" role="group" aria-label="Note sur 5">
+          <span className="mr-1 text-[0.85rem] font-bold">Note</span>
+          {[0, 1, 2, 3, 4, 5].map((n) => (
+            <button
+              key={n}
+              type="button"
+              aria-pressed={grade === n}
+              onClick={() => onGrade(n)}
+              className={cx(
+                'size-10 rounded-full border text-[0.95rem] font-bold transition-colors',
+                grade === n ? 'border-ink bg-ink text-white' : 'border-line-2 bg-card hover:border-ink',
+              )}
+            >
+              {n}
+            </button>
+          ))}
+          <span className="text-[0.85rem] text-ink-3">/ 5</span>
+          {grade !== undefined && (
+            <button type="button" onClick={() => onGrade(null)} className="ml-2 text-[0.82rem] text-ink-3 underline">
+              Retirer la note
+            </button>
+          )}
+          <p className="w-full text-[0.78rem] text-ink-3">Noter la production la marque « corrigée ». La note entre dans la proposition de niveau de compétence.</p>
+        </div>
+      )}
     </div>
+  );
+}
+
+/** Élèves dont la proposition de niveau est prête mais pas encore validée. */
+function PendingProposals({ items }: { items: Array<{ id: string; name: string; level: number }> }) {
+  if (!items.length) return null;
+  return (
+    <details className="mt-1 text-[0.75rem]">
+      <summary className="cursor-pointer font-bold text-ink-2">
+        {items.length} proposition{items.length > 1 ? 's' : ''} à valider
+      </summary>
+      <ul className="mt-1 flex flex-col gap-0.5">
+        {items.map((i) => (
+          <li key={i.id}>
+            <Link to={`/enseignant/eleves/${i.id}`} className="underline">
+              {i.name}
+            </Link>{' '}
+            · niveau {i.level} proposé
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }

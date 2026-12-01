@@ -75,3 +75,26 @@ describe('copies des productions rendues', () => {
     expect(p.copy?.responses).toHaveLength(open.prompts.length);
   });
 });
+
+describe('notes des productions', () => {
+  it('enregistre la note chez l’élève, passe la production « corrigée » et alimente la proposition', async () => {
+    const open = allActivities(CHAPTERS.d01).find((a) => a.kind === 'open')!;
+    const saved: Array<{ key: string; value: unknown }> = [];
+    const backend = { upsert: async (_u: string, rows: Array<{ key: string; value: unknown }>) => void saved.push(...rows) } as unknown as CloudBackend;
+    const t = new RealTeacherData(
+      [acc('e1', 'Antonia FICK', 'TPRO')],
+      [{ userId: 'e1', key: 'answers.d01', value: { answers: { [open.id]: { values: {}, attempts: 0, helpsUsed: 0, submitted: true, updatedAt: '2026-12-01T09:00:00Z' } }, visited: [], selfAssessment: {}, lastVisitedAt: '2026-12-01T09:00:00Z' }, updatedAt: '' }],
+      backend,
+    );
+    const [p] = t.productions();
+    expect(t.proposalOf('e1', 'd01-r1')).toMatchObject({ ready: false, toGrade: 1 });
+    await t.setProductionGrade(p.id, 4);
+    expect(p.grade).toBe(4);
+    expect(p.state).toBe('corrigee');
+    expect(saved.find((r) => r.key === 'teacher.grades')?.value).toMatchObject({ [open.id]: { grade: 4 } });
+    expect(saved.find((r) => r.key === PRODUCTION_STATE_KEY)?.value).toMatchObject({ [open.id]: 'corrigee' });
+    expect(t.proposalOf('e1', 'd01-r1')).toMatchObject({ ready: false, toGrade: 0 });
+    await t.setProductionGrade(p.id, null);
+    expect(p.grade).toBeUndefined();
+  });
+});

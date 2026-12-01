@@ -1,3 +1,4 @@
+import type { Proposal } from '../domain/proposal';
 import { ALL_OUTCOMES, UNITS } from '../content';
 import type { MasteryAssessment, MasteryLevel, MasteryValue, UnitProgress } from '../domain/types';
 import { KEYS, readJSON, removeKey, writeJSON } from './storage';
@@ -36,6 +37,8 @@ export interface DemoProduction {
   kind: string;
   submittedAt: string;
   state: ProductionState;
+  /** Note sur 5 donnée par l'enseignant (site en ligne). */
+  grade?: number;
   /** Copie de l'élève (site en ligne) : consigne, réponses rédigées, points d'autovérification. */
   copy?: ProductionCopy;
 }
@@ -62,6 +65,10 @@ export interface TeacherDataSource {
   /** Validation manuelle par l'enseignant (null = remettre « Non évalué »). */
   setTeacherLevel(studentId: string, outcomeId: string, level: MasteryValue): void;
   productions(): DemoProduction[];
+  /** Note sur 5 d'une production (null = retirer la note). Site en ligne uniquement. */
+  setProductionGrade?(productionId: string, grade: number | null): Promise<void>;
+  /** Proposition de niveau pour un résultat attendu. Site en ligne uniquement. */
+  proposalOf?(studentId: string, outcomeId: string): Proposal | null;
   difficulties(): DemoDifficulty[];
   resetOverrides(): void;
 }

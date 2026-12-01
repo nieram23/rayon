@@ -12,10 +12,13 @@ import type { MasteryAssessment, MasteryLevel, MasteryValue, UnitProgress } from
 import type { Account, CloudBackend, DataRow } from './cloud';
 import { progressFromRecord, type ChapterRecord } from './chapterStore';
 import { KEYS } from './storage';
+import { proposeLevel, type GradeMap } from '../domain/proposal';
 import type { ClassGroup, DemoDifficulty, DemoProduction, DemoStudent, ProductionState, TeacherDataSource } from './teacherData';
 
 /** Clé (dans les données de l'élève) du statut de correction de ses productions. */
 export const PRODUCTION_STATE_KEY = 'teacher.productions';
+/** Clé (dans les données de l'élève) des notes sur 5 de ses productions. */
+export const PRODUCTION_GRADES_KEY = 'teacher.grades';
 
 const slug = (s: string) =>
   s
@@ -43,6 +46,9 @@ export class RealTeacherData implements TeacherDataSource {
   private mastery = new Map<string, MasteryAssessment[]>();
   private prodStates = new Map<string, Record<string, ProductionState>>();
   private prods: DemoProduction[] = [];
+  private grades = new Map<string, GradeMap>();
+  /** Réponses brutes : élève → dossier → activité. */
+  private answersOf = new Map<string, Map<string, Record<string, ActivityAnswer>>>();
   private diffs: DemoDifficulty[] = [];
 
   constructor(
@@ -73,6 +79,10 @@ export class RealTeacherData implements TeacherDataSource {
       const prog: UnitProgress[] = [];
       const states = (data.get(PRODUCTION_STATE_KEY) as Record<string, ProductionState> | undefined) ?? {};
       this.prodStates.set(s.id, { ...states });
+      const grades = (data.get(PRODUCTION_GRADES_KEY) as GradeMap | undefined) ?? {};
+      this.grades.set(s.id, { ...grades });
+      const unitAnswers = new Map<string, Record<string, ActivityAnswer>>();
+      this.answersOf.set(s.id, unitAnswers);
       this.mastery.set(s.id, Array.isArray(data.get(KEYS.mastery)) ? [...(data.get(KEYS.mastery) as MasteryAssessment[])] : []);
 
       for (const [unitId, ch] of Object.entries(CHAPTERS)) {
@@ -81,6 +91,7 @@ export class RealTeacherData implements TeacherDataSource {
         const p = progressFromRecord(ch, rec);
         if (p) prog.push(p);
         const answers = (rec.answers ?? {}) as Record<string, ActivityAnswer>;
+        unitAnswers.set(unitId, answers);
         let hardest: string | null = null;
         for (const a of allActivities(ch)) {
           const ans = answers[a.id];
@@ -94,7 +105,8 @@ export class RealTeacherData implements TeacherDataSource {
               label: a.title,
               kind: `${a.label} · ${a.title}`,
               submittedAt: ans.updatedAt,
-              state: states[a.id] ?? 'a-corriger',
+              state: grades[a.id] ? 'corrigee' : (states[a.id] ?? 'a-corriger'),
+              grade: grades[a.id]?.grade,
               copy: {
                 activityLabel: a.label,
                 instructions: a.instructions,
@@ -159,6 +171,26 @@ export class RealTeacherData implements TeacherDataSource {
   }
   productions() {
     return this.prods;
+  }
+  /** Note sur 5 : enregistrée chez l'élève, et la production passe « corrigée ». */
+  async setProductionGrade(productionId: string, grade: number | null) {
+    const p = this.prods.find((x) => x.id === productionId);
+    if (!p) return;
+    const activityId = productionId.slice(p.studentId.length + 1);
+    const map = { ...(this.grades.get(p.studentId) ?? {}) };
+    if (grade === null) delete map[activityId];
+    else map[activityId] = { grade: Math.min(5, Math.max(0, Math.round(grade * 2) / 2)), gradedAt: new Date().toISOString() };
+    this.grades.set(p.studentId, map);
+    p.grade = map[activityId]?.grade;
+    await this.save(p.studentId, PRODUCTION_GRADES_KEY, map);
+    if (grade !== null && p.state !== 'corrigee') await this.setProductionState(productionId, 'corrigee');
+    if (grade === null && p.state === 'corrigee' && !(this.prodStates.get(p.studentId) ?? {})[activityId]) p.state = 'a-corriger';
+  }
+  proposalOf(studentId: string, outcomeId: string) {
+    const ref = ALL_OUTCOMES.find((r) => r.outcome.id === outcomeId);
+    const ch = ref && CHAPTERS[ref.unit.id];
+    if (!ch) return null;
+    return proposeLevel(ch, outcomeId, this.answersOf.get(studentId)?.get(ref.unit.id), this.grades.get(studentId) ?? {});
   }
   difficulties() {
     return this.diffs;

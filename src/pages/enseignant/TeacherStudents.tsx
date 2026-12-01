@@ -1,4 +1,5 @@
 import { CopyView } from './TeacherTracking';
+import type { Proposal } from '../../domain/proposal';
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, ArrowRight, ClipboardCheck, RotateCcw, Search, UserRound } from 'lucide-react';
@@ -294,6 +295,11 @@ export function TeacherStudentDetail() {
                           <div className="mt-1.5">
                             <MasteryChip value={a?.level ?? null} origin={a?.origin} compact />
                           </div>
+                          <ProposalLine
+                            proposal={t.proposalOf(s.id, o.id)}
+                            validated={a?.origin === 'enseignant' ? a.level : null}
+                            onAccept={(l) => t.setLevel(s.id, o.id, l)}
+                          />
                         </div>
                         <LevelPicker
                           label={`Niveau pour : ${o.text}`}
@@ -326,13 +332,13 @@ export function TeacherStudentDetail() {
                   <span className="block text-[0.8rem] text-ink-3">Rendue le {formatDate(p.submittedAt)}</span>
                 </span>
                 <span className={cx('rounded-full px-2.5 py-1 text-[0.78rem] font-bold', p.state === 'a-corriger' ? 'bg-p2-soft text-p2-dark' : 'bg-p1-soft text-p1-dark')}>
-                  {p.state === 'a-corriger' ? 'À corriger' : 'Corrigée'}
+                  {p.state === 'a-corriger' ? 'À corriger' : p.grade !== undefined ? `Corrigée · ${String(p.grade).replace('.', ',')}/5` : 'Corrigée'}
                 </span>
               </div>
               {p.copy && (
                 <details className="group">
                   <summary className="mx-4 mb-3 inline-block cursor-pointer text-[0.85rem] font-bold text-ink-2 underline">Lire la copie</summary>
-                  <CopyView id={`copie-${p.id}`} copy={p.copy} />
+                  <CopyView id={`copie-${p.id}`} copy={p.copy} grade={p.grade} onGrade={t.real ? (g) => t.setProductionGrade(p.id, g) : undefined} />
                 </details>
               )}
               </li>
@@ -340,6 +346,37 @@ export function TeacherStudentDetail() {
           </ul>
         )}
       </section>
+    </div>
+  );
+}
+
+/** Proposition de niveau (réussite automatique + notes des productions). L'enseignant la valide ou choisit un autre niveau. */
+function ProposalLine({ proposal, validated, onAccept }: { proposal: Proposal | null; validated: number | null; onAccept: (l: 1 | 2 | 3 | 4) => void }) {
+  if (!proposal) return null;
+  if (!proposal.ready) {
+    if (proposal.missing === proposal.total) return null; // rien de commencé : pas de bruit
+    const parts = [
+      proposal.missing ? `${proposal.missing} activité${proposal.missing > 1 ? 's' : ''} non faite${proposal.missing > 1 ? 's' : ''}` : '',
+      proposal.toGrade ? `${proposal.toGrade} production${proposal.toGrade > 1 ? 's' : ''} à noter` : '',
+    ].filter(Boolean);
+    return <p className="mt-1.5 text-[0.8rem] text-ink-3">Proposition de niveau en attente : {parts.join(' · ')}.</p>;
+  }
+  const detail = [
+    proposal.autoScore !== null ? `réussite ${proposal.autoScore} % sur ${proposal.autoCount} activité${proposal.autoCount > 1 ? 's' : ''}` : '',
+    proposal.gradeAverage !== null ? `productions ${String(proposal.gradeAverage).replace('.', ',')}/5 (${proposal.gradedCount})` : '',
+  ].filter(Boolean);
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-tag-soft px-3 py-2 text-[0.82rem]">
+      <span>
+        <strong>Proposition : niveau {proposal.level}</strong> · score {proposal.score} % ({detail.join(' · ')})
+      </span>
+      {validated === proposal.level ? (
+        <span className="font-bold text-p1-dark">✓ validé</span>
+      ) : (
+        <button type="button" onClick={() => onAccept(proposal.level)} className="rounded-full bg-ink px-3 py-1 font-bold text-white">
+          Valider le niveau {proposal.level}
+        </button>
+      )}
     </div>
   );
 }
