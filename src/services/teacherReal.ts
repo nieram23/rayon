@@ -105,7 +105,9 @@ export class RealTeacherData implements TeacherDataSource {
               label: a.title,
               kind: `${a.label} · ${a.title}`,
               submittedAt: ans.updatedAt,
-              state: grades[a.id] ? 'corrigee' : (states[a.id] ?? 'a-corriger'),
+              // Copie modifiée par l'élève après la note : elle revient « à corriger ».
+              state: grades[a.id] ? (ans.updatedAt > grades[a.id].gradedAt ? 'a-corriger' : 'corrigee') : (states[a.id] ?? 'a-corriger'),
+              modifiedAfterGrade: !!grades[a.id] && ans.updatedAt > grades[a.id].gradedAt,
               grade: grades[a.id]?.grade,
               copy: {
                 activityLabel: a.label,

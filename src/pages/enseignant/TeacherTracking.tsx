@@ -206,6 +206,7 @@ export function TeacherProductions() {
                     </Link>{' '}
                     · {s?.className} · rendue le {formatDate(p.submittedAt)}
                     {p.grade !== undefined && <strong className="ml-2 rounded-full bg-p1-soft px-2 py-0.5 text-p1-dark">{formatGrade(p.grade)}/5</strong>}
+                    {p.modifiedAfterGrade && <strong className="ml-2 text-m2">modifiée par l’élève après ta note</strong>}
                   </p>
                 </div>
                 {p.copy && (

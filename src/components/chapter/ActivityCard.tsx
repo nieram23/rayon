@@ -7,6 +7,7 @@ import { useApp } from '../../state/AppContext';
 import { cx } from '../../lib/theme';
 import { Button, Pill } from '../ui';
 import { ActivityBody } from './ActivityBody';
+import { formatGrade, productionStatus, readGrades } from '../../services/studentProductions';
 
 const HELP_LABEL = ['Indice', 'Rappel de méthode', 'Aide détaillée'];
 
@@ -109,9 +110,7 @@ export function ActivityCard({ unitId, activity, initial }: { unitId: string; ac
           {activity.title}
         </h3>
         {open ? (
-          <Pill className={submitted ? 'bg-p1-soft text-p1-dark' : 'bg-white text-ink-3 border border-line'}>
-            {submitted ? 'Enregistrée · à corriger par ton professeur' : 'Production rédigée'}
-          </Pill>
+          <OpenStatusPill submitted={submitted} status={submitted ? productionStatus(initial?.updatedAt, readGrades()[activity.id]) : null} />
         ) : (
           attempts > 0 && <Pill className="bg-white border border-line text-ink-2">Tentative{attempts > 1 ? 's' : ''} : {attempts}{!result && lastScore ? ` · dernier score ${lastScore}` : ''}</Pill>
         )}
@@ -212,4 +211,12 @@ export function ActivityCard({ unitId, activity, initial }: { unitId: string; ac
 function hintFrom(explain: string): string {
   const cut = explain.split(/ : |=/)[0];
   return cut.length < explain.length ? `${cut.trim()}…` : 'Vérifie cette réponse à l’aide des documents.';
+}
+
+function OpenStatusPill({ submitted, status }: { submitted: boolean; status: ReturnType<typeof productionStatus> | null }) {
+  if (!submitted || !status) return <Pill className="bg-white text-ink-3 border border-line">Production rédigée</Pill>;
+  if (status.kind === 'corrigee') return <Pill className="bg-p1 text-white">Corrigée par ton professeur · {formatGrade(status.grade)}/5</Pill>;
+  if (status.kind === 'modifiee')
+    return <Pill className="bg-p1-soft text-p1-dark">Modifiée après correction (note précédente {formatGrade(status.previousGrade)}/5) · à corriger</Pill>;
+  return <Pill className="bg-p1-soft text-p1-dark">Enregistrée · à corriger par ton professeur</Pill>;
 }

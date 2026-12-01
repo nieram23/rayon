@@ -39,6 +39,8 @@ export interface DemoProduction {
   state: ProductionState;
   /** Note sur 5 donnée par l'enseignant (site en ligne). */
   grade?: number;
+  /** L'élève a modifié sa copie après la note. */
+  modifiedAfterGrade?: boolean;
   /** Copie de l'élève (site en ligne) : consigne, réponses rédigées, points d'autovérification. */
   copy?: ProductionCopy;
 }
