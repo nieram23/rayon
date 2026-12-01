@@ -19,7 +19,7 @@ export const STUDENT_NAV = [
   { to: '/competences', label: 'Compétences', icon: Target },
   { to: '/travaux', label: 'Mes travaux', icon: BookOpenCheck },
   { to: '/fiches', label: 'Fiches', icon: ScrollText },
-  ...(GAMIFICATION_ENABLED ? [{ to: '/progression', label: 'Progression', icon: Trophy }] : []),
+  ...(GAMIFICATION_ENABLED ? [{ to: '/profil', label: 'Mon profil', icon: Trophy }] : []),
 ];
 
 const MOBILE_TABS = [STUDENT_NAV[0], STUDENT_NAV[2], STUDENT_NAV[3], STUDENT_NAV[1]];

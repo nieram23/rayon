@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkEnvironment } from './environment';
+import { checkEnvironment, resolveDeployEnv } from './environment';
 
 const reply = (status: number, body: unknown) => (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
 const base = { supabaseUrl: 'https://abc.supabase.co', anonKey: 'anon' };
@@ -37,5 +37,17 @@ describe('garde-fou d’environnement (navigateur)', () => {
 
   it('sans base configurée (aperçu local) : autorisée, rien ne peut être écrit sur un serveur', async () => {
     expect(await checkEnvironment({ deployEnv: 'local' })).toEqual({ ok: true, label: 'sans-serveur' });
+  });
+});
+
+describe('reconnaissance du site des élèves', () => {
+  it('rayon-iota.vercel.app est la production, même si VERCEL_ENV manquait à la construction', () => {
+    expect(resolveDeployEnv('rayon-iota.vercel.app', undefined)).toBe('production');
+    expect(resolveDeployEnv('rayon-iota.vercel.app', 'local')).toBe('production');
+  });
+  it('les autres adresses suivent VERCEL_ENV', () => {
+    expect(resolveDeployEnv('rayon-git-feature-x.vercel.app', 'preview')).toBe('preview');
+    expect(resolveDeployEnv('localhost', undefined)).toBe('local');
+    expect(resolveDeployEnv('autre.vercel.app', 'production')).toBe('production');
   });
 });

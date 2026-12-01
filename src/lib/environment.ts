@@ -18,7 +18,13 @@ function readDeployEnv(raw: unknown): DeployEnv {
 }
 
 /** Valeur de VERCEL_ENV au moment de la construction (injectée par vite.config.ts). */
-export const DEPLOY_ENV: DeployEnv = readDeployEnv(import.meta.env.VITE_DEPLOY_ENV);
+/** Adresses du site des élèves : reconnues comme production même si VERCEL_ENV manquait à la construction. */
+export const PRODUCTION_HOSTS = ['rayon-iota.vercel.app'];
+
+export function resolveDeployEnv(hostname: string | undefined, raw: unknown): DeployEnv {
+  return hostname && PRODUCTION_HOSTS.includes(hostname) ? 'production' : readDeployEnv(raw);
+}
+export const DEPLOY_ENV: DeployEnv = resolveDeployEnv(typeof location !== 'undefined' ? location.hostname : undefined, import.meta.env.VITE_DEPLOY_ENV);
 export const IS_PRODUCTION_DEPLOY = DEPLOY_ENV === 'production';
 
 export type EnvironmentCheck =

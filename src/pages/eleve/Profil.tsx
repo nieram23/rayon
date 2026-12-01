@@ -7,12 +7,15 @@ import { cx, formatDate } from '../../lib/theme';
 import { useApp } from '../../state/AppContext';
 import { useAuth } from '../../state/AuthContext';
 import { LogoutButton } from '../../components/SyncChip';
+import { GameProfile } from '../../gamification/GameProfile';
+import { useGamification } from '../../gamification/useGamification';
 
 export function Profil() {
   const { profile, saveProfile, mode, setMode, resetAll, persistent } = useApp();
   const { cloud, account } = useAuth();
   const [saved, setSaved] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const game = useGamification();
   if (!profile) return null;
 
   const modes: Array<{ value: DataMode; title: string; text: string; icon: typeof HardDrive }> = [
@@ -33,7 +36,10 @@ export function Profil() {
   ];
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-8">
+    <div className="flex flex-col gap-12">
+    {game && <GameProfile state={game} name={account?.displayName ?? profile.pseudo} classLabel={profile.classLabel} since={profile.createdAt} />}
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
+      {game ? null : (
       <header className="flex items-center gap-4">
         <span className="grid size-16 place-items-center rounded-2xl bg-tag font-display text-3xl font-extrabold">{profile.pseudo.slice(0, 1).toUpperCase()}</span>
         <div>
@@ -44,6 +50,7 @@ export function Profil() {
           </p>
         </div>
       </header>
+      )}
 
       {cloud && account ? (
         <section aria-labelledby="ident" className="card p-5 sm:p-6">
@@ -157,6 +164,7 @@ export function Profil() {
           )}
         </div>}
       </section>
+    </div>
     </div>
   );
 }

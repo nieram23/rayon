@@ -4,8 +4,12 @@
  * (Phase 4 : ces valeurs deviendront modifiables depuis l'espace enseignant.)
  */
 
-/** Interrupteur général : la gamification n'apparaît que si la construction le demande (VITE_GAMIFICATION=on). */
-export const GAMIFICATION_ENABLED = import.meta.env.VITE_GAMIFICATION === 'on';
+/**
+ * Interrupteur général. Activée par défaut ; pour la couper sans toucher au code :
+ * Vercel > Settings > Environment Variables : VITE_GAMIFICATION = off (Production), puis Redeploy.
+ * Le site pédagogique fonctionne alors exactement comme avant ; les données de gamification restent en base.
+ */
+export const GAMIFICATION_ENABLED = import.meta.env.VITE_GAMIFICATION !== 'off';
 
 /** Barème d'expérience. Chaque source ne rapporte qu'une seule fois (clé unique). */
 export const XP_RULES = {

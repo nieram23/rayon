@@ -11,6 +11,7 @@ import { DEFAULT_WEEKLY_GOAL } from './config';
 import { readDays } from './days';
 import { deriveEvents, levelInfo, mergeLedger, totalXp, type Ledger, type LevelInfo, type XpEvent } from './engine';
 import { computeStreak, dayKey, type StreakInfo } from './streak';
+import { computeBadges, type BadgeState } from './badges';
 
 export const LEDGER_KEY = 'gamification.ledger';
 export const META_KEY = 'gamification.meta';
@@ -42,6 +43,19 @@ export interface GamificationState {
   /** Historique, du plus récent au plus ancien. */
   history: XpEvent[];
   meta: GamificationMeta | null;
+  badges: BadgeState[];
+  records: {
+    /** Jours travaillés connus au total. */
+    workedDays: number;
+    /** Semaines où l'objectif a été atteint. */
+    weeksReached: number;
+    /** Meilleure journée (XP gagnés le même jour). */
+    bestDay: { day: string; xp: number } | null;
+    activities: number;
+    missions: number;
+    units: number;
+    corrections: number;
+  };
 }
 
 function traces() {
@@ -81,11 +95,26 @@ export function readState(now = new Date()): GamificationState {
   // Jours travaillés : ceux notés depuis la gamification + ceux attestés par l'historique (dates réelles, liste incomplète).
   const days = new Set(readDays());
   for (const e of history) if (e.kind !== 'competency' && e.kind !== 'productionGraded' && e.at) days.add(dayKey(new Date(e.at)));
+  const streak = computeStreak(days, dayKey(now), DEFAULT_WEEKLY_GOAL);
+  const perDay = new Map<string, number>();
+  for (const e of history) if (e.at) perDay.set(dayKey(new Date(e.at)), (perDay.get(dayKey(new Date(e.at))) ?? 0) + e.xp);
+  const best = [...perDay.entries()].sort((a, b) => b[1] - a[1])[0];
+  const count = (k: XpEvent['kind']) => history.filter((e) => e.kind === k).length;
   return {
     xp,
     level: levelInfo(xp),
-    streak: computeStreak(days, dayKey(now), DEFAULT_WEEKLY_GOAL),
+    streak,
     history,
     meta: readJSON<GamificationMeta | null>(META_KEY, null),
+    badges: computeBadges(ledger, streak, days.size),
+    records: {
+      workedDays: days.size,
+      weeksReached: streak.weeks.filter((w) => w.status === 'atteint').length,
+      bestDay: best ? { day: best[0], xp: best[1] } : null,
+      activities: count('activity'),
+      missions: count('mission'),
+      units: count('unit') + count('scenario'),
+      corrections: count('correction'),
+    },
   };
 }
