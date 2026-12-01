@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { BookOpenCheck, FolderKanban, GraduationCap, Home, Menu, Route, ScrollText, Target, UserRound, X } from 'lucide-react';
+import { BookOpenCheck, FolderKanban, GraduationCap, Home, Menu, Route, ScrollText, Target, Trophy, UserRound, X } from 'lucide-react';
+import { GAMIFICATION_ENABLED } from '../../gamification/config';
+import { RewardToasts } from '../../gamification/ui';
+import { useGamificationSync } from '../../gamification/useGamification';
 import { Logo } from '../illustrations';
 import { DataModeTag } from '../ui';
 import { useApp } from '../../state/AppContext';
@@ -16,6 +19,7 @@ export const STUDENT_NAV = [
   { to: '/competences', label: 'Compétences', icon: Target },
   { to: '/travaux', label: 'Mes travaux', icon: BookOpenCheck },
   { to: '/fiches', label: 'Fiches', icon: ScrollText },
+  ...(GAMIFICATION_ENABLED ? [{ to: '/progression', label: 'Progression', icon: Trophy }] : []),
 ];
 
 const MOBILE_TABS = [STUDENT_NAV[0], STUDENT_NAV[2], STUDENT_NAV[3], STUDENT_NAV[1]];
@@ -25,6 +29,7 @@ export function StudentLayout() {
   const { cloud, isAdmin } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
+  useGamificationSync();
 
   useEffect(() => {
     setMenuOpen(false);
@@ -104,6 +109,7 @@ export function StudentLayout() {
 
       <main id="contenu" className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-8">
         <Outlet />
+        {GAMIFICATION_ENABLED && mode !== 'demo' && <RewardToasts />}
       </main>
 
       {/* Barre d'onglets mobile */}

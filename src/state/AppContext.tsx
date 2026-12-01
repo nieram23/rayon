@@ -19,6 +19,8 @@ interface AppState {
   bumpTeacher: () => void;
   /** À appeler après chaque réponse enregistrée pour rafraîchir les tableaux de bord. */
   bumpData: () => void;
+  /** Compteur incrémenté à chaque réponse enregistrée. */
+  dataRevision: number;
 }
 
 const Ctx = createContext<AppState | null>(null);
@@ -65,6 +67,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       teacherRevision,
       bumpTeacher: () => setRev((r) => r + 1),
       bumpData: () => setDataRev((r) => r + 1),
+      dataRevision,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [profile, saveProfile, resetAll, mode, setMode, teacherRevision, dataRevision],

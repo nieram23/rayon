@@ -7,6 +7,7 @@ import { Dashboard } from './pages/eleve/Dashboard';
 import { Fiches } from './pages/eleve/Fiches';
 import { Parcours } from './pages/eleve/Parcours';
 import { Profil } from './pages/eleve/Profil';
+import { Progression } from './pages/eleve/Progression';
 import { Travaux } from './pages/eleve/Travaux';
 import { UnitPage } from './pages/eleve/UnitPage';
 import { ChapterPlayer } from './pages/eleve/ChapterPlayer';
@@ -52,6 +53,7 @@ function AppForAccount() {
             <Route path="dossiers/:id/:stepId" element={<ChapterPlayer />} />
             <Route path="competences" element={<Competences />} />
             <Route path="travaux" element={<Travaux />} />
+            <Route path="progression" element={<Progression />} />
             <Route path="fiches" element={<Fiches />} />
             <Route path="profil" element={<Profil />} />
             <Route path="*" element={<NotFound />} />

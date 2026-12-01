@@ -26,6 +26,7 @@ async function start() {
     root.render(
       <StrictMode>
         {check.label === 'staging' && <StagingBanner />}
+        {import.meta.env.VITE_MOCK_SEED === '1' && <DemoBanner />}
         <App />
       </StrictMode>,
     );
@@ -46,6 +47,31 @@ function StagingBanner() {
       style={{ background: '#7c2d12', color: '#fff', font: '600 12px/1.4 system-ui, sans-serif', padding: '4px 12px', textAlign: 'center', letterSpacing: '0.04em' }}
     >
       PRÉPRODUCTION · base de test séparée · aucune donnée d'élève réelle
+    </div>
+  );
+}
+
+/** Version de test publiée : comptes fictifs et remise à zéro. */
+function DemoBanner() {
+  return (
+    <div role="note" style={{ background: '#16181d', color: '#f5f2ea', font: '13px/1.5 system-ui, sans-serif', padding: '8px 14px', display: 'flex', flexWrap: 'wrap', gap: '6px 16px', alignItems: 'center', justifyContent: 'center' }}>
+      <strong style={{ color: '#f2c14e' }}>VERSION DE TEST · données fictives</strong>
+      <span>Professeur : m.bournicon / test-admin</span>
+      <span>Élèves (mot de passe test123) : lea.ancienne · ines.reguliere · tom.difficulte · noah.nouveau</span>
+      <button
+        type="button"
+        onClick={() => {
+          try {
+            localStorage.clear();
+          } catch {
+            /* ignoré */
+          }
+          location.reload();
+        }}
+        style={{ background: 'transparent', color: '#f5f2ea', border: '1px solid #f5f2ea66', borderRadius: 999, padding: '2px 10px', cursor: 'pointer', font: 'inherit' }}
+      >
+        Remettre la démo à zéro
+      </button>
     </div>
   );
 }

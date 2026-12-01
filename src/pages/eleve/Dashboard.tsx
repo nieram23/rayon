@@ -9,6 +9,8 @@ import { ButtonLink, DataModeTag, EmptyState, MasteryStack, ProgressBar, Progres
 import { PART_THEME, cx, formatDate } from '../../lib/theme';
 import { useApp } from '../../state/AppContext';
 import { useStudentView } from '../../state/useStudentView';
+import { CareerCard } from '../../gamification/ui';
+import { useGamification } from '../../gamification/useGamification';
 
 function greeting() {
   const h = new Date().getHours();
@@ -18,6 +20,7 @@ function greeting() {
 export function Dashboard() {
   const { profile } = useApp();
   const v = useStudentView();
+  const game = useGamification();
   const last = v.summary.lastVisited ? getUnit(v.summary.lastVisited.unitId) : undefined;
   const lastP = v.summary.lastVisited;
   const firstAvailable = UNITS.find((u) => v.availabilityOf(u) === 'disponible' && v.statusOf(u) !== 'termine');
@@ -73,6 +76,8 @@ export function Dashboard() {
           <AisleIllustration className="relative -mb-10 hidden w-full max-w-md justify-self-end opacity-95 sm:block md:-mb-10" />
         </div>
       </section>
+
+      {game && <CareerCard state={game} />}
 
       {/* ---------------- Continuer ---------------- */}
       <section aria-labelledby="continuer">

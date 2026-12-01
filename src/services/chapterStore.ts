@@ -2,6 +2,7 @@ import type { ActivityAnswer, Chapter, ChapterAnswers } from '../domain/chapter'
 import { allActivities, isAutoCheckable, isDone } from '../domain/check';
 import type { UnitProgress } from '../domain/types';
 import { readJSON, writeJSON } from './storage';
+import { recordActivityDay } from '../gamification/days';
 
 /**
  * Réponses de l'élève aux chapitres, stockées localement (clé « answers.<unité> »).
@@ -33,6 +34,11 @@ function write(unitId: string, r: ChapterRecord) {
 
 export function saveAnswer(unitId: string, activityId: string, ans: ActivityAnswer) {
   const r = readChapter(unitId);
+  const before = r.answers[activityId];
+  // Travail réel : une vérification de plus, ou une production rendue.
+  const filled = Object.values(ans.values ?? {}).filter((v) => (Array.isArray(v) ? v.length > 0 : String(v).trim() !== '')).length;
+  const realTry = (ans.correct ?? 0) > 0 || (!!ans.total && filled * 2 >= ans.total);
+  if (((ans.attempts ?? 0) > (before?.attempts ?? 0) && realTry) || (ans.submitted && !before?.submitted)) recordActivityDay();
   r.answers[activityId] = ans;
   r.lastVisitedAt = new Date().toISOString();
   write(unitId, r);
