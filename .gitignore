@@ -8,3 +8,4 @@ dist-mock/
 .vercel/
 *.log
 .DS_Store
+sauvegardes/

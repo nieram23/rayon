@@ -23,14 +23,27 @@ const supabaseAnon =
 // base './' : l'application fonctionne depuis n'importe quel dossier
 // (serveur du lycée, ENT, hébergement statique gratuit).
 export default defineConfig(({ mode }) => {
-  const { supabaseUrl, supabaseAnon } = supabaseConfig({ ...loadEnv(mode, process.cwd(), ''), ...process.env });
+  const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env };
+  const { supabaseUrl, supabaseAnon } = supabaseConfig(env);
+  // Type de déploiement Vercel (production, preview, development) ; « local » ailleurs.
+  const deployEnv = env.VERCEL_ENV || 'local';
   return {
   base: './',
   define: {
     'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(supabaseUrl),
     'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify(supabaseAnon),
+    'import.meta.env.VITE_DEPLOY_ENV': JSON.stringify(deployEnv),
   },
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    {
+      // Hors production : la page demande aux moteurs de recherche de ne pas l'indexer.
+      name: 'rayon-noindex-hors-production',
+      transformIndexHtml: (html: string) =>
+        deployEnv === 'production' ? html : html.replace('<head>', '<head>\n    <meta name="robots" content="noindex, nofollow" />'),
+    },
+  ],
   test: {
     environment: 'node',
     // Rendu complet des cahiers PDF (long) : npm run test:pdf

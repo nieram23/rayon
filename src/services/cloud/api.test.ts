@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 /* Faux client Supabase « administrateur » utilisé par api/admin.ts. */
 interface User { id: string; email: string; password: string }
 interface Profile { id: string; username: string; display_name: string; class_label: string; role: string }
-const db = { users: [] as User[], profiles: [] as Profile[], tokens: new Map<string, string>() };
+const db = { users: [] as User[], profiles: [] as Profile[], tokens: new Map<string, string>(), envLabel: 'staging' as string | null };
 
 function table(name: string) {
   const rows = () => (name === 'profiles' ? db.profiles : []) as unknown as Array<Record<string, unknown>>;
@@ -47,6 +47,8 @@ function table(name: string) {
 vi.mock('@supabase/supabase-js', () => ({
   createClient: () => ({
     from: table,
+    rpc: async (fn: string) =>
+      fn === 'rayon_environment_label' && db.envLabel ? { data: db.envLabel, error: null } : { data: null, error: { message: 'function not found' } },
     auth: {
       getUser: async (token: string) => {
         const id = db.tokens.get(token);
@@ -114,6 +116,8 @@ describe('API comptes', () => {
     db.users = [];
     db.profiles = [];
     db.tokens.clear();
+    db.envLabel = 'staging';
+    delete process.env.VERCEL_ENV;
     process.env.SUPABASE_URL = 'http://x';
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
     process.env.ADMIN_USERNAME = 'm.bournicon';
@@ -132,6 +136,7 @@ describe('API comptes', () => {
 
   it('installe le schéma à la première mise en service, puis plus jamais', async () => {
     pgCalls.length = 0;
+    process.env.VERCEL_ENV = 'production';
     process.env.POSTGRES_URL_NON_POOLING = 'postgres://u:p@h:5432/postgres?sslmode=require';
     await call({ action: 'bootstrap' });
     expect(pgCalls[0]).toBe('new:postgres://u:p@h:5432/postgres');
@@ -187,5 +192,39 @@ describe('API comptes', () => {
     expect((await call({ action: 'delete', userId: adminId }, 'tok')).status).toBe(400);
     expect((await call({ action: 'delete', userId: eleve.id }, 'tok')).status).toBe(200);
     expect(db.profiles.some((p) => p.id === eleve.id)).toBe(false);
+  });
+
+  describe('garde-fou préproduction', () => {
+    it('hors production, n’installe jamais le schéma automatiquement (POSTGRES_URL peut désigner la base des élèves)', async () => {
+      pgCalls.length = 0;
+      process.env.VERCEL_ENV = 'preview';
+      process.env.POSTGRES_URL_NON_POOLING = 'postgres://u:p@prod:5432/postgres';
+      await call({ action: 'bootstrap' });
+      expect(pgCalls).toHaveLength(0);
+      delete process.env.POSTGRES_URL_NON_POOLING;
+    });
+
+    it('refuse toute action hors production si la base n’a pas le marqueur « staging »', async () => {
+      db.envLabel = null;
+      const r = await call({ action: 'bootstrap' });
+      expect(r.status).toBe(503);
+      expect(db.users).toHaveLength(0);
+    });
+
+    it('refuse toute action si une préproduction est reliée à la base marquée « production »', async () => {
+      db.envLabel = 'production';
+      process.env.VERCEL_ENV = 'preview';
+      const r = await call({ action: 'bootstrap' });
+      expect(r.status).toBe(503);
+      expect(String(r.json.error)).toMatch(/production/);
+      expect(db.users).toHaveLength(0);
+    });
+
+    it('le déploiement de production ne dépend pas du marqueur (comportement actuel inchangé)', async () => {
+      db.envLabel = null;
+      process.env.VERCEL_ENV = 'production';
+      const r = await call({ action: 'bootstrap' });
+      expect(r.json.created).toBe(true);
+    });
   });
 });

@@ -28,6 +28,10 @@ export const SCHEMA_SQL = "-- ==================================================
  */
 async function installSchema(): Promise<boolean> {
   const e = process.env;
+  // Hors production, jamais d'installation automatique : les variables POSTGRES_… d'une préproduction
+  // mal réglée pourraient encore désigner la base des élèves. La base de préproduction s'installe
+  // avec supabase/staging/installer-preproduction.sql.
+  if (e.VERCEL_ENV !== 'production') return false;
   const raw = e.POSTGRES_URL_NON_POOLING || e.POSTGRES_URL || e.DATABASE_URL;
   if (!raw) return false;
   // Le paramètre sslmode de l'adresse impose une vérification que le certificat de Supabase ne passe pas ici.
@@ -40,6 +44,25 @@ async function installSchema(): Promise<boolean> {
     await client.end();
   }
   return true;
+}
+
+/**
+ * Garde-fou d'environnement (même règle que src/lib/environment.ts).
+ * Hors déploiement de production (VERCEL_ENV ≠ production), toute action est refusée tant que
+ * la base reliée ne porte pas le marqueur « staging » : une préproduction ne peut jamais créer,
+ * modifier ou supprimer un compte dans la base des élèves, même si ses variables sont mal réglées.
+ * (Code volontairement intégré à ce fichier : aucun import relatif dans les fonctions Vercel.)
+ */
+export async function unsafeEnvironmentReason(sb: SupabaseClient, env: Record<string, string | undefined> = process.env): Promise<string | null> {
+  if (env.VERCEL_ENV === 'production') return null;
+  try {
+    const { data, error } = await sb.rpc('rayon_environment_label');
+    if (!error && data === 'staging') return null;
+    if (!error && data === 'production') return 'Préproduction reliée à la base de production : action refusée.';
+    return 'Base non marquée comme préproduction : action refusée par sécurité.';
+  } catch {
+    return 'Vérification de la base impossible : action refusée par sécurité.';
+  }
 }
 
 type Req = { method?: string; headers: Record<string, string | string[] | undefined>; body?: unknown };
@@ -122,6 +145,9 @@ export default async function handler(req: Req, res: Res) {
 
   const sb = adminClient();
   if (!sb) return res.status(500).json({ error: 'Serveur non configuré : relie une base Supabase au projet Vercel (ou ajoute SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY), puis redéploie.' });
+
+  const unsafe = await unsafeEnvironmentReason(sb);
+  if (unsafe) return res.status(503).json({ error: unsafe });
 
   const body = (typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body ?? {}) as Record<string, unknown>;
   const action = body.action;
