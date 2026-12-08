@@ -260,6 +260,10 @@ export interface Grade {
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
+/** Justesse sous laquelle les points bonus ne comptent pas, et à partir de laquelle ils comptent en entier. */
+const BONUS_PRECISION_MIN = 0.5;
+const BONUS_PRECISION_FULL = 0.8;
+
 export function parseNumber(raw: unknown): number | null {
   if (typeof raw === 'number') return Number.isFinite(raw) ? raw : null;
   if (typeof raw !== 'string') return null;
@@ -325,9 +329,8 @@ function scoreItem(k: KeyItem, a: unknown): { ratio: number; matched?: string[] 
 }
 
 /**
- * Note sur 20 :
- *   20 × maîtrise (points obtenus sur les questions de base ; non traitée = 0 : la moitié juste = 10/20)
- * +  3 × réussite du bonus × justesse² (le bonus ne rapporte vraiment qu'à qui répond juste)
+ * Note sur 20 = 20 × (points de base + points bonus × facteur de justesse) ÷ nombre de questions de base, plafonnée à 20.
+ * Chaque question vaut 1 point. Le facteur vaut 1 à partir de 80 % de réponses justes, 0 sous 50 %, progressif entre les deux.
  * plafonnée à 20.
  */
 export function gradeSubmission(key: EvalKey, answers: Answers, overrides: Record<string, unknown> = {}): Grade {
@@ -364,8 +367,11 @@ export function gradeSubmission(key: EvalKey, answers: Answers, overrides: Recor
   const mastery = coreMax ? coreEarned / coreMax : 0;
   const coverage = coreMax ? coreAttemptedMax / coreMax : 0;
   const precision = attemptedMax ? attemptedEarned / attemptedMax : 0;
-  const bonusRatio = bonusMax ? bonusEarned / bonusMax : 0;
-  const noteExact = Math.min(20, 20 * mastery + 3 * bonusRatio * precision * precision);
+  // Une question bonus juste vaut 1 point, comme une question de base : 19 points = 20/20, d'où qu'ils viennent.
+  // Pour ne pas récompenser les réponses au hasard, les points bonus comptent en entier à partir de 80 % de
+  // réponses justes, pas du tout sous 50 %, et progressivement entre les deux.
+  const bonusFactor = Math.max(0, Math.min(1, (precision - BONUS_PRECISION_MIN) / (BONUS_PRECISION_FULL - BONUS_PRECISION_MIN)));
+  const noteExact = coreMax ? Math.min(20, (20 * (coreEarned + bonusEarned * bonusFactor)) / coreMax) : 0;
 
   // Notions : deux questions de forme différente vérifient chaque notion.
   const notions: Record<string, NotionStatus> = {};

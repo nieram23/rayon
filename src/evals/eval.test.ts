@@ -166,11 +166,23 @@ describe('correction', () => {
     const fastCareless = profile(1, 0.6, 1);
     const fastCareful = profile(1, 0.95, 1);
     const slowCareless = profile(0.7, 0.55, 0);
-    expect(slowCareful.note).toBeGreaterThanOrEqual(fastCareless.note);
     expect(fastCareful.note).toBeGreaterThan(slowCareful.note);
+    expect(fastCareful.note).toBe(20);
     expect(slowCareless.note).toBeLessThan(fastCareless.note);
     expect(slowCareful.note).toBeGreaterThanOrEqual(13);
     expect(slowCareless.note).toBeLessThan(10);
+  });
+
+  it('en allant plus loin, on peut compenser des erreurs de base, mais pas en répondant au hasard', () => {
+    const core = clientItems.filter((c) => key.items[c.it.id].core);
+    const bonus = clientItems.filter((c) => !key.items[c.it.id].core);
+    const a: Answers = {};
+    core.forEach(({ it }, i) => (a[it.id] = i < 16 ? good(key.items[it.id]) : bad(key.items[it.id], it))); // 16/19
+    bonus.slice(0, 11).forEach(({ it }, i) => (a[it.id] = i < 8 ? good(key.items[it.id]) : bad(key.items[it.id], it))); // 8/11
+    expect(gradeSubmission(key, a).note).toBe(20); // 30 questions, 24 justes
+    const careless: Answers = {};
+    clientItems.forEach(({ it }, i) => (careless[it.id] = i % 2 ? good(key.items[it.id]) : bad(key.items[it.id], it))); // tout, à moitié faux
+    expect(gradeSubmission(key, careless).note).toBeLessThan(20);
   });
 
   it('10 questions de base justes sur 19, rien d’autre : environ 10/20 ; 9 questions : moins de 10', () => {
