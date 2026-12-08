@@ -172,6 +172,38 @@ const CARACTERISER: EvalKey = {
         { label: 'réduire / déstocker les skateboards', re: /r[ée]dui|d[ée]stock|promo|solde|moins de place|retir|diminu/i, pts: 0.75 },
       ],
     },
+    // ---------------- Parties 9 et 10 · (bonus)
+    b9: {
+      kind: 'grid', points: 2, comp: 'VAL', notion: 'banal', core: false,
+      answer: { r1: 'AD', r2: 'BN', r3: 'AN', r4: 'BD' },
+      expected: 'Sac de couchage anomal et durable · Lyophilisé banal et non durable · Feu d’artifice anomal et non durable · Chaussettes banal et durable',
+    },
+    b10: { kind: 'number', points: 2, comp: 'MES', notion: 'taux', core: false, answer: -7.5, tol: 0.15, signHalf: true, expected: '(44 400 − 48 000) ÷ 48 000 × 100 = − 7,5 %' },
+    b11: { kind: 'number', points: 2, comp: 'MES', notion: 'taux', core: false, answer: 300, tol: 0, expected: '360 ÷ 1,20 = 300 gourdes' },
+    b12: { kind: 'choice', points: 1.5, comp: 'ACT', notion: 'cycle', core: false, answer: 'a', options: 4, expected: 'Lancement : mettre en avant pour faire connaître' },
+    b13: { kind: 'choice', points: 1.5, comp: 'VAL', notion: 'assort', core: false, answer: 'a', options: 4, expected: 'Spécialiste : étroit et profond' },
+    b16: { kind: 'number', points: 1.5, comp: 'VAL', notion: 'assort', core: false, answer: 90, tol: 0, expected: '540 ÷ 6 = 90 références par famille' },
+    b14: {
+      kind: 'multi', points: 2, comp: 'ARG', notion: 'marque', core: false, answer: ['a', 'b'], all: ['a', 'b', 'c', 'd'],
+      expected: 'Justes : marge plus élevée ; fidélisation',
+    },
+    b15: {
+      kind: 'grid', points: 2, comp: 'VAL', notion: 'cond', core: false,
+      answer: { r1: 'rec', r2: 'pct', r3: 'tri', r4: 'nat' },
+      expected: 'Möbius recyclable · Möbius % matière recyclée · Triman + Info-tri où trier · Tidy Man ne pas jeter dans la nature',
+    },
+    b17: { kind: 'number', points: 2, comp: 'MES', notion: 'taux', core: false, answer: 21, tol: 0.15, signHalf: true, expected: '1,10 × 1,10 = 1,21 → + 21 %' },
+    b18: {
+      kind: 'text', points: 3, comp: 'ARG', notion: 'banal', core: false, minLength: 25,
+      expected: 'Bien anomal : rassurer par au moins deux arguments ou services (garantie, essai / montage en magasin, conseil, qualité : imperméable, légère…, paiement en plusieurs fois, échange / retour).',
+      rubric: [
+        { label: 'garantie / retour', re: /garanti|SAV|service apr[èe]s|[ée]chang|retour|rembours|satisfait/i, pts: 1 },
+        { label: 'essai / démonstration', re: /essa[iy]|test|montage|monter|d[ée]monstr|voir (la|en)|exposition|expos[ée]e/i, pts: 1 },
+        { label: 'qualité du produit', re: /qualit|imperm[ée]able|l[ée]g[èe]re|solide|r[ée]sistant|robuste|durable|longtemps|ann[ée]es|confort/i, pts: 1 },
+        { label: 'facilité de paiement / conseil', re: /plusieurs fois|[ée]chelonn|paiement|cr[ée]dit|conseil|accompagn/i, pts: 0.5 },
+        { label: 's’adresse au client', re: /\bvous\b|\bvotre\b/i, pts: 0.5 },
+      ],
+    },
   },
 };
 

@@ -436,7 +436,7 @@ function HowGraded() {
       <div className="mt-3 flex flex-col gap-2">
         <p>
           Le devoir comporte une <strong>partie attendue</strong> (parties 1 à 6, calibrée pour un élève moyen en 45 minutes) et des <strong>questions
-          supplémentaires</strong> (parties 7 et 8) pour les plus rapides. Les élèves ne voient pas cette limite.
+          supplémentaires</strong> (parties 7 à 10) pour les plus rapides. Les élèves ne voient pas cette limite.
         </p>
         <p>
           <strong>Note /20 = 16 × maîtrise + 4 × justesse × part traitée + 3 × réussite du bonus × justesse</strong>, plafonnée à 20 et arrondie au demi-point.

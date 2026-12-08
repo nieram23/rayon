@@ -53,7 +53,7 @@ describe('évaluation « Caractériser les produits » : contenu et corrigé', (
     for (const { it, pi } of clientItems) {
       const k = key.items[it.id];
       expect(k.kind, it.id).toBe(it.kind);
-      // Partie attendue = parties 1 à 6 ; parties 7 et 8 = supplément (invisible pour l'élève).
+      // Partie attendue = parties 1 à 6 ; parties 7 à 10 = supplément (invisible pour l'élève).
       expect(k.core, it.id).toBe(pi < 6);
       if (it.kind === 'choice' && k.kind === 'choice') {
         expect(it.options.map((o) => o.id)).toContain(k.answer);
