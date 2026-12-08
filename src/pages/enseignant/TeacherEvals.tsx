@@ -536,7 +536,7 @@ function buildCorrectionExport(def: EvalDefinition, rows: Submission[], data: Li
       id: it.id,
       etude_de_cas: groupOf(it.id)?.label ?? p.title,
       contexte: p.intro ?? '',
-      documents: (p.docs ?? []).map((d) => ({ titre: d.title, texte: d.text ?? [], tableau: d.table ?? null })),
+      documents: [...(p.docs ?? []), ...(it.docs ?? [])].map((d) => ({ titre: d.title, texte: d.text ?? [], tableau: d.table ?? null, graphique: d.chart ?? null })),
       type: it.kind,
       enonce: it.prompt,
       ...('options' in it ? { propositions: it.options } : {}),

@@ -43,7 +43,7 @@ const FINALE_VENTES = {
     headers: ['Produit', 'Prix', 'N−2', 'N−1', 'N'],
     rows: [
       ['Chaussures de trail Trailix Speed', '149 €', '200', '260', '351'],
-      ['Gel énergétique (l’unité)', '2,40 €', '1 000', '1 150', '1 265'],
+      ['Gel énergétique (l’unité)', '2,40 €', '1 000', '1 200', '1 440'],
       ['Tente familiale 6 places', '429 €', '70', '63', '49'],
       ['Cartouche de gaz', '4,90 €', '800', '816', '808'],
       ['Montre GPS outdoor', '329 €', '30', '45', '63'],
@@ -88,7 +88,7 @@ export const CARACTERISER_LES_PRODUITS: EvalDefinition = {
           table: {
             headers: ['Produit', 'Prix', 'Fréquence d’achat moyenne d’un client'],
             rows: [
-              ['Câble HDMI', '14,90 €', '1 à 2 fois par an'],
+              ['Filtres à café (boîte de 80)', '2,50 €', 'Tous les 2 mois'],
               ['Machine à pain', '149 €', '1 fois tous les 10 ans'],
               ['Lave-vaisselle', '499 €', '1 fois tous les 10 ans'],
               ['Sacs d’aspirateur (lot de 5)', '6,90 €', 'Tous les 2 mois'],
@@ -107,7 +107,7 @@ export const CARACTERISER_LES_PRODUITS: EvalDefinition = {
           prompt: 'Classez chaque produit : bien banal ou bien anomal ?',
           columns: BA,
           rows: [
-            { id: 'r1', label: 'Câble HDMI' },
+            { id: 'r1', label: 'Filtres à café' },
             { id: 'r2', label: 'Machine à pain' },
             { id: 'r3', label: 'Lave-vaisselle' },
             { id: 'r4', label: 'Sacs d’aspirateur' },
@@ -232,7 +232,7 @@ export const CARACTERISER_LES_PRODUITS: EvalDefinition = {
           kind: 'choice',
           prompt: 'M. Garnier affirme : « Les enceintes Bluetooth vont mal, elles progressent moins vite qu’avant. » Qu’en pensez-vous ?',
           options: [
-            { id: 'a', label: 'Il exagère : les ventes augmentent toujours, mais moins vite (+ 20 % puis + 10 %).' },
+            { id: 'a', label: 'Il exagère : les ventes augmentent toujours, mais moins vite qu’avant.' },
             { id: 'b', label: 'Il a raison : les ventes d’enceintes baissent depuis N−2.' },
             { id: 'c', label: 'Il a raison : un taux qui diminue veut dire que les ventes diminuent.' },
             { id: 'd', label: 'On ne peut rien dire sans le chiffre d’affaires.' },
@@ -296,10 +296,40 @@ export const CARACTERISER_LES_PRODUITS: EvalDefinition = {
           kind: 'choice',
           prompt: 'Pourquoi ne peut-on pas juger la raquette de pickleball uniquement avec les chiffres ?',
           options: [
-            { id: 'a', label: 'Elle n’est vendue que depuis cette année : on ne peut pas calculer de taux et 18 ventes ne suffisent pas pour juger. Elle est en lancement.' },
+            { id: 'a', label: 'Elle n’est vendue que depuis cette année : on ne peut pas calculer de taux, et 18 ventes ne suffisent pas pour juger.' },
             { id: 'b', label: 'Ses ventes sont trop faibles : elle est déjà en déclin.' },
             { id: 'c', label: 'Ses ventes sont stables : elle est en maturité.' },
             { id: 'd', label: 'Il faudrait connaître son prix pour la situer dans le cycle de vie.' },
+          ],
+        },
+        {
+          id: 'q10b',
+          kind: 'grid',
+          prompt: 'Mme Lambert vous montre aussi ce graphique, tiré d’une étude sur le marché du sport. Lisez les courbes et situez chaque produit dans son cycle de vie en 2026.',
+          docs: [
+            {
+              title: 'Graphique · Ventes en France de quatre produits (en milliers d’unités)',
+              chart: {
+                labels: ['2020', '2021', '2022', '2023', '2024', '2025', '2026'],
+                yLabel: 'Milliers d’unités',
+                yStep: 100,
+                ariaLabel:
+                  'Gyropode : monte de 300 à 420 en 2021 puis baisse jusqu’à 50 en 2026. Trottinette électrique ado : monte de 50 à 450 en 2024 puis reste vers 460. Planche de paddle gonflable : 10 en 2020, monte de plus en plus vite jusqu’à 520 en 2026. Ballon connecté : apparaît en 2025 à 5, puis 15 en 2026.',
+                series: [
+                  { name: 'Gyropode', values: [300, 420, 380, 260, 150, 90, 50] },
+                  { name: 'Trottinette électrique ado', values: [50, 120, 250, 380, 450, 470, 460] },
+                  { name: 'Planche de paddle gonflable', values: [10, 15, 40, 110, 220, 360, 520] },
+                  { name: 'Ballon connecté', values: [null, null, null, null, null, 5, 15] },
+                ],
+              },
+            },
+          ],
+          columns: PHASES,
+          rows: [
+            { id: 'r1', label: 'Gyropode' },
+            { id: 'r2', label: 'Trottinette électrique ado' },
+            { id: 'r3', label: 'Planche de paddle gonflable' },
+            { id: 'r4', label: 'Ballon connecté' },
           ],
         },
       ],
@@ -413,9 +443,9 @@ export const CARACTERISER_LES_PRODUITS: EvalDefinition = {
             headers: ['Marque', 'Informations', 'Prix', 'Ventes (paquets / mois)', 'Marge par paquet'],
             rows: [
               ['Pastarina', 'Fabricant de pâtes, vendu dans toutes les enseignes', '1,95 €', '280', '0,36 €'],
-              ['Le Bon Panier', 'Nom de l’enseigne', '1,25 €', '400', '0,42 €'],
+              ['Le Bon Panier', 'Porte le nom de l’enseigne', '1,25 €', '400', '0,42 €'],
               ['Petit Budget', 'Emballage simple, la moins chère du rayon, uniquement chez Le Bon Panier', '0,85 €', '240', '0,20 €'],
-              ['Le Bon Panier Sélection', 'Pâtes artisanales au blé dur de France, uniquement chez Le Bon Panier', '2,55 €', '80', '0,90 €'],
+              ['Saveurs d’Antan', 'Pâtes artisanales haut de gamme au blé dur de France, uniquement chez Le Bon Panier', '2,55 €', '80', '0,90 €'],
               ['Don Carlo', 'Fabricant italien haut de gamme, vendu dans de nombreuses enseignes', '2,90 €', '50', '0,62 €'],
             ],
           },
@@ -431,7 +461,7 @@ export const CARACTERISER_LES_PRODUITS: EvalDefinition = {
             { id: 'r1', label: 'Pastarina' },
             { id: 'r2', label: 'Le Bon Panier' },
             { id: 'r3', label: 'Petit Budget' },
-            { id: 'r4', label: 'Le Bon Panier Sélection' },
+            { id: 'r4', label: 'Saveurs d’Antan' },
             { id: 'r5', label: 'Don Carlo' },
           ],
         },
@@ -471,7 +501,7 @@ export const CARACTERISER_LES_PRODUITS: EvalDefinition = {
         {
           id: 'f13',
           kind: 'number',
-          prompt: 'Les ventes de gels ont augmenté de 15 % entre N−2 et N−1, puis de 10 % entre N−1 et N. Quel est le taux d’évolution global entre N−2 et N ?',
+          prompt: 'Les ventes de gels ont augmenté de 20 % entre N−2 et N−1, puis encore de 20 % entre N−1 et N. Quel est le taux d’évolution global entre N−2 et N ?',
           unit: '%',
           hint: 'Attention : on n’additionne pas les taux.',
         },
@@ -598,10 +628,10 @@ export const CARACTERISER_LES_PRODUITS: EvalDefinition = {
           kind: 'choice',
           prompt: 'Un collègue affirme : « La gourde, c’est le conditionnement. » A-t-il raison ?',
           options: [
-            { id: 'a', label: 'Non : la gourde est le produit vendu ; son conditionnement est l’étui en carton, au contact de la gourde.' },
+            { id: 'a', label: 'Non : la gourde est le produit vendu, pas ce qui l’entoure.' },
             { id: 'b', label: 'Oui : comme une bouteille d’eau, elle contient un liquide.' },
-            { id: 'c', label: 'Non : le conditionnement est le carton de 24 étuis.' },
-            { id: 'd', label: 'Oui : tout ce qui est en plastique est un conditionnement.' },
+            { id: 'c', label: 'Oui : c’est elle que le client tient en main.' },
+            { id: 'd', label: 'Non : la gourde est un emballage de transport.' },
           ],
         },
         {

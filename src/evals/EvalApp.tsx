@@ -4,7 +4,7 @@ import { Logo } from '../components/illustrations';
 import { Calculator } from '../components/chapter/Calculator';
 import { cx } from '../lib/theme';
 import { EvalApiError, saveCopy } from '../services/evalApi';
-import type { EvalAnswer, EvalAnswers, EvalDefinition, EvalItem, EvalOption, EvalPart } from './types';
+import type { EvalAnswer, EvalAnswers, EvalDefinition, EvalDoc, EvalItem, EvalOption, EvalPart } from './types';
 
 /* ------------------------------------------------------------------ */
 /* Copie conservée sur le poste (reprise après fermeture de l'onglet)  */
@@ -533,6 +533,122 @@ export function buildSequence(def: EvalDefinition, seed: number): SequencedQuest
   return out;
 }
 
+/* ------------------------------------------------------------------ */
+/* Documents : texte, tableau ou graphique                             */
+/* ------------------------------------------------------------------ */
+
+const SERIES_STYLE = [
+  { color: '#1f6f5c', dash: '', marker: 'circle' },
+  { color: '#c2412d', dash: '7 5', marker: 'square' },
+  { color: '#2d5fa8', dash: '2 4', marker: 'triangle' },
+  { color: '#b7791f', dash: '10 4 2 4', marker: 'diamond' },
+] as const;
+
+function Marker({ x, y, kind, color }: { x: number; y: number; kind: (typeof SERIES_STYLE)[number]['marker']; color: string }) {
+  if (kind === 'square') return <rect x={x - 4} y={y - 4} width={8} height={8} fill={color} />;
+  if (kind === 'triangle') return <path d={`M${x},${y - 5} L${x + 5},${y + 4} L${x - 5},${y + 4} Z`} fill={color} />;
+  if (kind === 'diamond') return <path d={`M${x},${y - 5} L${x + 5},${y} L${x},${y + 5} L${x - 5},${y} Z`} fill={color} />;
+  return <circle cx={x} cy={y} r={4} fill={color} />;
+}
+
+/** Graphique en courbes (lecture de tendances, sans valeurs affichées sur les points). */
+function LineChart({ chart }: { chart: NonNullable<EvalDoc['chart']> }) {
+  const W = 640, H = 300, L = 56, R = 16, T = 16, B = 40;
+  const all = chart.series.flatMap((s) => s.values.filter((v): v is number => v !== null));
+  const step = chart.yStep ?? 100;
+  const max = Math.max(step, Math.ceil(Math.max(...all) / step) * step);
+  const x = (i: number) => L + (i * (W - L - R)) / Math.max(1, chart.labels.length - 1);
+  const y = (v: number) => T + (1 - v / max) * (H - T - B);
+  const ticks = Array.from({ length: max / step + 1 }, (_, i) => i * step);
+  return (
+    <div className="bg-white px-2 py-3">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={chart.ariaLabel}>
+        {ticks.map((t) => (
+          <g key={t}>
+            <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="#e4e1d8" />
+            <text x={L - 8} y={y(t) + 4} textAnchor="end" fontSize="12" fill="#6b6b6b">
+              {t.toLocaleString('fr-FR')}
+            </text>
+          </g>
+        ))}
+        {chart.labels.map((l, i) => (
+          <text key={l} x={x(i)} y={H - B + 20} textAnchor="middle" fontSize="12" fill="#6b6b6b">
+            {l}
+          </text>
+        ))}
+        <text x={14} y={T + (H - T - B) / 2} fontSize="12" fill="#6b6b6b" transform={`rotate(-90 14 ${T + (H - T - B) / 2})`} textAnchor="middle">
+          {chart.yLabel}
+        </text>
+        {chart.series.map((s, si) => {
+          const st = SERIES_STYLE[si % SERIES_STYLE.length];
+          const pts = s.values.map((v, i) => (v === null ? null : ([x(i), y(v)] as const)));
+          const path = pts.reduce((acc, p, i) => (p ? `${acc}${acc && pts[i - 1] ? ' L' : ' M'}${p[0]},${p[1]}` : acc), '');
+          return (
+            <g key={s.name}>
+              <path d={path} fill="none" stroke={st.color} strokeWidth={3} strokeDasharray={st.dash} />
+              {pts.map((p, i) => (p ? <Marker key={i} x={p[0]} y={p[1]} kind={st.marker} color={st.color} /> : null))}
+            </g>
+          );
+        })}
+      </svg>
+      <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 px-2 text-[0.9rem]">
+        {chart.series.map((s, si) => {
+          const st = SERIES_STYLE[si % SERIES_STYLE.length];
+          return (
+            <li key={s.name} className="inline-flex items-center gap-2">
+              <svg width="34" height="12" aria-hidden>
+                <line x1="1" x2="33" y1="6" y2="6" stroke={st.color} strokeWidth="3" strokeDasharray={st.dash} />
+                <Marker x={17} y={6} kind={st.marker} color={st.color} />
+              </svg>
+              {s.name}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function DocView({ doc: d }: { doc: EvalDoc }) {
+  return (
+    <div className="mt-4 overflow-hidden rounded-2xl border border-p3/30 bg-p3-soft">
+      <p className="bg-p3 px-4 py-2 text-[0.85rem] font-bold text-white">{d.title}</p>
+      {d.text?.map((t) => (
+        <p key={t} className="px-4 py-2">
+          {t}
+        </p>
+      ))}
+      {d.chart && <LineChart chart={d.chart} />}
+      {d.table && (
+        <div className="overflow-x-auto bg-white">
+          <table className="w-full text-[0.95rem]">
+            <thead>
+              <tr>
+                {d.table.headers.map((h) => (
+                  <th key={h} className="border-b border-line px-3 py-2 text-left font-bold">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {d.table.rows.map((r) => (
+                <tr key={r.join('|')}>
+                  {r.map((c, i) => (
+                    <td key={i} className={cx('border-b border-line px-3 py-2', i > 0 && 'tabular-nums')}>
+                      {c}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function QuestionView({ q, num, total, copy, onAnswer }: { q: SequencedQuestion; num: number; total: number; copy: Copy; onAnswer: (id: string, v: EvalAnswer) => void }) {
   const { part, item } = q;
   return (
@@ -542,40 +658,10 @@ function QuestionView({ q, num, total, copy, onAnswer }: { q: SequencedQuestion;
       </p>
       {part.intro && <p className="mt-2 text-ink-2">{part.intro}</p>}
       {part.docs?.map((d) => (
-        <div key={d.title} className="mt-4 overflow-hidden rounded-2xl border border-p3/30 bg-p3-soft">
-          <p className="bg-p3 px-4 py-2 text-[0.85rem] font-bold text-white">{d.title}</p>
-          {d.text?.map((t) => (
-            <p key={t} className="px-4 py-2">
-              {t}
-            </p>
-          ))}
-          {d.table && (
-            <div className="overflow-x-auto bg-white">
-              <table className="w-full text-[0.95rem]">
-                <thead>
-                  <tr>
-                    {d.table.headers.map((h) => (
-                      <th key={h} className="border-b border-line px-3 py-2 text-left font-bold">
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {d.table.rows.map((r) => (
-                    <tr key={r.join('|')}>
-                      {r.map((c, i) => (
-                        <td key={i} className={cx('border-b border-line px-3 py-2', i > 0 && 'tabular-nums')}>
-                          {c}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+        <DocView key={d.title} doc={d} />
+      ))}
+      {item.docs?.map((d) => (
+        <DocView key={d.title} doc={d} />
       ))}
       {(copy.penalized ?? []).includes(item.id) && (
         <p className="mt-4 rounded-xl bg-m1/10 px-4 py-2 text-[0.9rem] font-bold text-m1">Page quittée pendant cette question : elle vaut 0 point.</p>
