@@ -289,6 +289,9 @@ describe('chapitres', () => {
     expect(evaluate('29,90 ÷ 1,6')).toBeCloseTo(18.6875);
     expect(evaluate('(8 + 20) ÷ 2 − 8')).toBe(6);
     expect(evaluate('58800 × 1,5%')).toBe(882);
+    // Devoirs : sans pourcentage direct, le calcul de taux se pose en entier.
+    expect(evaluate('58800 × 1,5%', false)).toBeNull();
+    expect(evaluate('(300 − 240) ÷ 240 × 100', false)).toBe(25);
     expect(evaluate('2+')).toBeNull();
   });
 });
