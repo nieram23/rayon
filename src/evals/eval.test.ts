@@ -114,8 +114,8 @@ describe('ordre des questions', () => {
     for (const seed of [1, 42, 123456789]) {
       const seq = buildSequence(def, seed).map((q) => q.item.id);
       expect([...seq].sort()).toEqual(ids);
-      // L'étude de cas finale (douze dernières questions) vient après les sept mini-études de cas.
-      expect(seq.slice(-12)).toEqual(key.groups.find((g) => g.id === 'final')!.items);
+      // L'étude de cas finale (dix dernières questions) vient après les sept mini-études de cas.
+      expect(seq.slice(-10)).toEqual(key.groups.find((g) => g.id === 'final')!.items);
     }
   });
 
@@ -206,12 +206,12 @@ describe('correction', () => {
   it('quitter la page pendant une question la met à 0, sauf décision du professeur', () => {
     const answers = fill(group('c1'));
     expect(gradeSubmission(key, answers).groups.c1.earned).toBe(1);
-    const g = gradeSubmission(key, answers, {}, ['q1b']);
-    expect(g.items.q1b.earned).toBe(0);
-    expect(g.items.q1b.penalized).toBe(true);
-    expect(g.groups.c1.earned).toBeCloseTo(2 / 3, 2);
+    const g = gradeSubmission(key, answers, {}, ['q1c']);
+    expect(g.items.q1c.earned).toBe(0);
+    expect(g.items.q1c.penalized).toBe(true);
+    expect(g.groups.c1.earned).toBeCloseTo(1 / 2, 2);
     expect(g.penalized).toBe(1);
-    expect(gradeSubmission(key, answers, { q1b: 1 }, ['q1b']).items.q1b.earned).toBe(1);
+    expect(gradeSubmission(key, answers, { q1c: 1 }, ['q1c']).items.q1c.earned).toBe(1);
   });
 
   it('répondre entièrement au hasard donne une note faible', () => {
