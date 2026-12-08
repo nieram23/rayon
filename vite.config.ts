@@ -1,5 +1,5 @@
 import { configDefaults, defineConfig } from 'vitest/config';
-import { loadEnv } from 'vite';
+import { loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -20,6 +20,44 @@ const supabaseAnon =
   return { supabaseUrl, supabaseAnon };
 }
 
+/**
+ * Serveur de développement uniquement (npm run dev) : répond à /api/eval avec une base en mémoire,
+ * pour essayer les évaluations sans Supabase. Le simulateur (VITE_CLOUD=mock) y est reconnu comme professeur.
+ * N'existe pas dans le site publié : Vercel exécute la vraie fonction api/eval.ts.
+ */
+function devEvalApi(): Plugin {
+  const rows = new Map<string, Record<string, unknown>>();
+  return {
+    name: 'rayon-dev-eval-api',
+    configureServer(server) {
+      server.middlewares.use('/api/eval', (req, res) => {
+        let raw = '';
+        req.on('data', (c) => (raw += c));
+        req.on('end', async () => {
+          const mod = await server.ssrLoadModule('/api/eval.ts');
+          const repo = {
+            get: async (id: string) => (rows.get(id) as never) ?? null,
+            insert: async (r: Record<string, unknown>) => void rows.set(r.id as string, structuredClone(r)),
+            update: async (id: string, p: Record<string, unknown>) => void rows.set(id, { ...rows.get(id), ...structuredClone(p) }),
+            list: async (evalId: string) => [...rows.values()].filter((r) => r.eval_id === evalId) as never,
+            remove: async (id: string) => void rows.delete(id),
+          };
+          const isAdmin = async () => true; // développement local uniquement
+          let out: { status: number; body: unknown };
+          try {
+            out = await mod.processAction(repo, JSON.parse(raw || '{}'), isAdmin);
+          } catch (e) {
+            out = { status: 500, body: { error: String(e) } };
+          }
+          res.statusCode = out.status;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify(out.body));
+        });
+      });
+    },
+  };
+}
+
 // base './' : l'application fonctionne depuis n'importe quel dossier
 // (serveur du lycée, ENT, hébergement statique gratuit).
 export default defineConfig(({ mode }) => {
@@ -37,6 +75,7 @@ export default defineConfig(({ mode }) => {
   plugins: [
     react(),
     tailwindcss(),
+    devEvalApi(),
     {
       // Hors production : la page demande aux moteurs de recherche de ne pas l'indexer.
       name: 'rayon-noindex-hors-production',

@@ -144,6 +144,11 @@ export class SupabaseBackend implements CloudBackend {
     await this.call('delete', { userId });
   }
 
+  async accessToken() {
+    const { data } = await this.sb.auth.getSession();
+    return data.session?.access_token ?? null;
+  }
+
   async bootstrap() {
     return this.call<{ created: boolean; message: string }>('bootstrap', {}, false);
   }

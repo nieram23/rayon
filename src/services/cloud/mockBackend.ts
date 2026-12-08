@@ -161,4 +161,11 @@ export class MockBackend implements CloudBackend {
     save(db);
     return { created: true, message: 'Compte administrateur créé.' };
   }
+
+  /** Simulateur : jeton reconnu par le serveur de développement (vite) pour les évaluations. */
+  async accessToken() {
+    const id = this.me();
+    const u = id ? load().users.find((x) => x.id === id) : undefined;
+    return u?.role === 'admin' ? 'mock-admin' : null;
+  }
 }

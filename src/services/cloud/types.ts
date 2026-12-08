@@ -55,4 +55,6 @@ export interface CloudBackend {
   updateAccount(userId: string, patch: { displayName?: string; classLabel?: string }): Promise<void>;
   deleteAccount(userId: string): Promise<void>;
   bootstrap(): Promise<{ created: boolean; message: string }>;
+  /** Jeton de session à joindre aux appels serveur réservés à l'administrateur (null si aucun). */
+  accessToken(): Promise<string | null>;
 }
