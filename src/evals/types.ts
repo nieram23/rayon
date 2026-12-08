@@ -12,6 +12,14 @@ export interface EvalDoc {
   title: string;
   text?: string[];
   table?: { headers: string[]; rows: string[][] };
+  /** Graphique en courbes : une série par produit (null = pas encore vendu). */
+  chart?: {
+    labels: string[];
+    series: { name: string; values: (number | null)[] }[];
+    yLabel: string;
+    yStep?: number;
+    ariaLabel: string;
+  };
 }
 
 interface Base {
@@ -19,6 +27,8 @@ interface Base {
   prompt: string;
   /** Aide de saisie affichée sous la question. */
   hint?: string;
+  /** Documents propres à cette question (affichés après ceux de l'étude de cas). */
+  docs?: EvalDoc[];
 }
 
 export type EvalItem =
