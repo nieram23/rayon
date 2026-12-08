@@ -303,16 +303,20 @@ function Work({ def, initial, onSubmitted }: { def: EvalDefinition; initial: Cop
     schedule(2500);
   };
 
-  const goPart = (i: number) => {
+  // Questions une par une, dans un ordre tiré au hasard pour chaque copie.
+  const sequence = useMemo(() => buildSequence(def, copy.seed), [def, copy.seed]);
+  const pos = Math.min(Math.max(copy.part, 0), sequence.length - 1);
+  const current = sequence[pos];
+
+  const goTo = (i: number) => {
     update((c) => ({ ...c, part: i }));
     if (dirty.current) void push();
     topRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const part = def.parts[copy.part] ?? def.parts[0];
-  const total = def.parts.reduce((s, p) => s + p.items.length, 0);
-  const answered = def.parts.reduce((s, p) => s + p.items.filter((it) => isAnswered(it, copy.answers[it.id])).length, 0);
-  const last = copy.part >= def.parts.length - 1;
+  const total = sequence.length;
+  const answered = sequence.filter((q) => isAnswered(q.item, copy.answers[q.item.id])).length;
+  const last = pos >= total - 1;
 
   const submit = async () => {
     setSending(true);
@@ -341,23 +345,23 @@ function Work({ def, initial, onSubmitted }: { def: EvalDefinition; initial: Cop
         </button>
       </div>
 
-      <nav aria-label="Parties du devoir" className="mt-4">
-        <ol className="flex flex-wrap gap-2">
-          {def.parts.map((p, i) => {
-            const done = p.items.every((it) => isAnswered(it, copy.answers[it.id]));
+      <nav aria-label="Questions du devoir" className="mt-4">
+        <ol className="flex flex-wrap gap-1.5">
+          {sequence.map((q, i) => {
+            const done = isAnswered(q.item, copy.answers[q.item.id]);
             return (
-              <li key={p.id}>
+              <li key={q.item.id}>
                 <button
                   type="button"
-                  onClick={() => goPart(i)}
-                  aria-current={i === copy.part ? 'step' : undefined}
+                  onClick={() => goTo(i)}
+                  aria-current={i === pos ? 'step' : undefined}
+                  aria-label={`Question ${i + 1}${done ? ' (répondue)' : ''}`}
                   className={cx(
-                    'inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-[0.88rem] font-bold',
-                    i === copy.part ? 'border-ink bg-ink text-paper' : done ? 'border-p1 bg-p1-soft text-p1-dark' : 'border-line-2 bg-card text-ink-2',
+                    'grid size-9 place-items-center rounded-full border text-[0.85rem] font-bold tabular-nums',
+                    i === pos ? 'border-ink bg-ink text-paper' : done ? 'border-p1 bg-p1-soft text-p1-dark' : 'border-line-2 bg-card text-ink-2',
                   )}
-                  title={p.title}
                 >
-                  {done && i !== copy.part && <Check className="size-3.5" aria-hidden />} Partie {i + 1}
+                  {i + 1}
                 </button>
               </li>
             );
@@ -368,17 +372,17 @@ function Work({ def, initial, onSubmitted }: { def: EvalDefinition; initial: Cop
         </div>
       </nav>
 
-      <PartView part={part} index={copy.part} copy={copy} onAnswer={setAnswer} />
+      <QuestionView q={current} num={pos + 1} total={total} copy={copy} onAnswer={setAnswer} />
 
       <div className="mt-8 flex flex-wrap items-center gap-3">
-        {copy.part > 0 && (
-          <button type="button" onClick={() => goPart(copy.part - 1)} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line-2 bg-card px-5 font-bold">
-            <ChevronLeft className="size-4" aria-hidden /> Partie précédente
+        {pos > 0 && (
+          <button type="button" onClick={() => goTo(pos - 1)} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line-2 bg-card px-5 font-bold">
+            <ChevronLeft className="size-4" aria-hidden /> Question précédente
           </button>
         )}
         {!last ? (
-          <button type="button" onClick={() => goPart(copy.part + 1)} className="ml-auto inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-6 font-bold text-paper">
-            Partie suivante <ChevronRight className="size-4" aria-hidden />
+          <button type="button" onClick={() => goTo(pos + 1)} className="ml-auto inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-6 font-bold text-paper">
+            Question suivante <ChevronRight className="size-4" aria-hidden />
           </button>
         ) : (
           <button type="button" onClick={() => setConfirm(true)} className="ml-auto inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-6 font-bold text-paper">
@@ -460,14 +464,34 @@ function Modal({ children, onClose }: { children: ReactNode; onClose: () => void
 /* Partie et questions                                                 */
 /* ------------------------------------------------------------------ */
 
-function PartView({ part, index, copy, onAnswer }: { part: EvalPart; index: number; copy: Copy; onAnswer: (id: string, v: EvalAnswer) => void }) {
-  let n = 0;
+export interface SequencedQuestion {
+  item: EvalItem;
+  part: EvalPart;
+}
+
+/**
+ * Ordre des questions propre à une copie : chaque bloc de parties est mélangé séparément
+ * (la partie attendue d'abord, le supplément ensuite), pour que deux voisins n'aient pas la même question à l'écran.
+ */
+export function buildSequence(def: EvalDefinition, seed: number): SequencedQuestion[] {
+  const blocks = def.orderBlocks ?? [def.parts.length];
+  const out: SequencedQuestion[] = [];
+  let start = 0;
+  blocks.forEach((size, b) => {
+    const qs = def.parts.slice(start, start + size).flatMap((part) => part.items.map((item) => ({ item, part })));
+    out.push(...shuffled(qs, seed, `bloc-${b}`));
+    start += size;
+  });
+  return out;
+}
+
+function QuestionView({ q, num, total, copy, onAnswer }: { q: SequencedQuestion; num: number; total: number; copy: Copy; onAnswer: (id: string, v: EvalAnswer) => void }) {
+  const { part, item } = q;
   return (
-    <section className="mt-6" aria-labelledby={`part-${part.id}`}>
-      <p className="eyebrow">Partie {index + 1}</p>
-      <h2 id={`part-${part.id}`} className="font-display text-[1.6rem] leading-tight font-extrabold">
-        {part.title}
-      </h2>
+    <section className="mt-6" aria-labelledby={`q-${item.id}`}>
+      <p className="eyebrow">
+        Question {num} sur {total} · {part.title}
+      </p>
       {part.intro && <p className="mt-2 text-ink-2">{part.intro}</p>}
       {part.docs?.map((d) => (
         <div key={d.title} className="mt-4 overflow-hidden rounded-2xl border border-p3/30 bg-p3-soft">
@@ -505,11 +529,8 @@ function PartView({ part, index, copy, onAnswer }: { part: EvalPart; index: numb
           )}
         </div>
       ))}
-      <div className="mt-6 flex flex-col gap-5">
-        {part.items.map((it) => {
-          n++;
-          return <ItemView key={it.id} num={n} item={it} value={copy.answers[it.id]} seed={copy.seed} onChange={(v) => onAnswer(it.id, v)} />;
-        })}
+      <div id={`q-${item.id}`} className="mt-5">
+        <ItemView key={item.id} num={num} item={item} value={copy.answers[item.id]} seed={copy.seed} onChange={(v) => onAnswer(item.id, v)} />
       </div>
     </section>
   );

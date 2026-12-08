@@ -46,6 +46,11 @@ export interface EvalDefinition {
   durationMinutes: number;
   intro: string[];
   parts: EvalPart[];
+  /**
+   * Blocs de parties mélangés séparément (ordre aléatoire des questions par copie).
+   * Ex. [6, 2] : questions des parties 1 à 6 mélangées, puis celles des parties 7 et 8.
+   */
+  orderBlocks?: number[];
 }
 
 export type EvalAnswer = string | string[] | Record<string, string>;
