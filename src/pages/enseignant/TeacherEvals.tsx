@@ -304,13 +304,13 @@ function Detail({ def, s, data, onChanged }: { def: EvalDefinition; s: Submissio
     <div className="flex flex-col gap-5 p-5">
       <div className="flex flex-wrap gap-x-6 gap-y-1 text-[0.88rem] text-ink-2">
         <span>
-          Partie attendue : <strong>{fmt(g.coreEarned)}</strong> / {fmt(g.coreMax)} pts · traitée à {Math.round(g.coverage * 100)} %
+          Questions de base : <strong>{fmt(g.coreEarned, 2)}</strong> / {fmt(g.coreMax)} · traitée à {Math.round(g.coverage * 100)} %
         </span>
         <span>
           Justesse des réponses : <strong>{Math.round(g.precision * 100)} %</strong>
         </span>
         <span>
-          Bonus : <strong>{fmt(g.bonusEarned)}</strong> / {fmt(g.bonusMax)} pts
+          Bonus : <strong>{fmt(g.bonusEarned, 2)}</strong> / {fmt(g.bonusMax)}
         </span>
         <span>
           Note exacte : <strong>{fmt(g.noteExact, 2)}</strong> → {fmt(g.note)} / 20
@@ -439,14 +439,13 @@ function HowGraded() {
           supplémentaires</strong> (parties 7 à 10) pour les plus rapides. Les élèves ne voient pas cette limite.
         </p>
         <p>
-          <strong>Note /20 = 14 × maîtrise + 6 × justesse² × √(part traitée) + 3 × réussite du bonus × justesse²</strong>, plafonnée à 20 et arrondie au demi-point.
+          <strong>Note /20 = 20 × réussite sur les 19 questions de base + jusqu’à 3 points de bonus</strong>, plafonnée à 20 et arrondie au demi-point.
         </p>
         <ul className="list-disc pl-5">
-          <li>Maîtrise : points obtenus sur la partie attendue ; une question non traitée compte 0.</li>
-          <li>Justesse : points obtenus sur les questions auxquelles l’élève a répondu. Un élève lent mais appliqué garde une bonne justesse ; un élève rapide mais négligé la perd.</li>
-          <li>Bonus : il ne rapporte vraiment qu’à l’élève qui répond juste ; répondre vite et au hasard ne rapporte presque rien.</li>
-          <li>Ordre des questions : tiré au hasard pour chaque élève, mais toujours les 19 questions de base d’abord, le bonus ensuite.</li>
+          <li>Questions de base : chaque question vaut 1 point (une grille ou une réponse rédigée en partie juste rapporte une partie du point) ; une question non traitée compte 0. 10 questions justes sur 19 ≈ 10,5/20.</li>
+          <li>Bonus (3 points au plus) : réussite sur les questions supplémentaires × justesse² ; répondre vite et au hasard ne rapporte presque rien.</li>
           <li>Questions à cocher multiples : répondre au hasard donne 0 en moyenne. Taux avec le mauvais signe : la moitié des points.</li>
+          <li>Ordre des questions : tiré au hasard pour chaque élève, mais toujours les 19 questions de base d’abord, le bonus ensuite.</li>
         </ul>
         <p>
           <strong>Compétences (0 à 6)</strong> : réussite sur les questions de la compétence (partie attendue, plus le bonus traité). Chaque notion est vérifiée par au

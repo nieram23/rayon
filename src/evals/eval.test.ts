@@ -131,7 +131,7 @@ describe('correction', () => {
 
   it('un taux juste mais de mauvais signe vaut la moitié des points', () => {
     const g = gradeSubmission(key, { q6: '20' });
-    expect(g.items.q6.earned).toBe(1);
+    expect(g.items.q6.earned).toBe(0.5);
   });
 
   it('cocher au hasard dans une question à choix multiples ne rapporte rien en moyenne', () => {
@@ -140,8 +140,8 @@ describe('correction', () => {
   });
 
   it('le professeur peut fixer les points d’une réponse rédigée', () => {
-    const g = gradeSubmission(key, { q17: 'Il est moins cher et de même qualité.' }, { q17: 3 });
-    expect(g.items.q17.earned).toBe(3);
+    const g = gradeSubmission(key, { q17: 'Il est moins cher et de même qualité.' }, { q17: 1 });
+    expect(g.items.q17.earned).toBe(1);
     expect(g.items.q17.overridden).toBe(true);
   });
 
@@ -171,6 +171,14 @@ describe('correction', () => {
     expect(slowCareless.note).toBeLessThan(fastCareless.note);
     expect(slowCareful.note).toBeGreaterThanOrEqual(13);
     expect(slowCareless.note).toBeLessThan(10);
+  });
+
+  it('10 questions de base justes sur 19, rien d’autre : environ 10/20 ; 9 questions : moins de 10', () => {
+    const core = clientItems.filter((c) => key.items[c.it.id].core);
+    const take = (n: number) => Object.fromEntries(core.slice(0, n).map(({ it }) => [it.id, good(key.items[it.id])])) as Answers;
+    expect(gradeSubmission(key, take(10)).note).toBe(10.5);
+    expect(gradeSubmission(key, take(9)).note).toBeLessThan(10);
+    expect(gradeSubmission(key, take(19)).note).toBe(20);
   });
 
   it('répondre entièrement au hasard donne une note faible', () => {
@@ -236,9 +244,9 @@ describe('serveur des évaluations', () => {
     expect((await processAction(repo, { action: 'list', evalId: def.id }, no)).status).toBe(403);
     const list = await processAction(repo, { action: 'list', evalId: def.id }, yes);
     expect((list.body as { submissions: unknown[] }).submissions).toHaveLength(1);
-    expect((await processAction(repo, { action: 'override', id: ID, itemId: 'q17', points: 9 }, yes)).status).toBe(400);
-    expect((await processAction(repo, { action: 'override', id: ID, itemId: 'q17', points: 2.5 }, yes)).status).toBe(200);
-    expect(repo.rows.get(ID)!.overrides).toEqual({ q17: 2.5 });
+    expect((await processAction(repo, { action: 'override', id: ID, itemId: 'q17', points: 2 }, yes)).status).toBe(400);
+    expect((await processAction(repo, { action: 'override', id: ID, itemId: 'q17', points: 0.5 }, yes)).status).toBe(200);
+    expect(repo.rows.get(ID)!.overrides).toEqual({ q17: 0.5 });
     await processAction(repo, { action: 'reopen', id: ID }, yes);
     expect(repo.rows.get(ID)!.status).toBe('draft');
     await processAction(repo, { action: 'delete', id: ID }, yes);
