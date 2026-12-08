@@ -542,6 +542,8 @@ const SERIES_STYLE = [
   { color: '#c2412d', dash: '7 5', marker: 'square' },
   { color: '#2d5fa8', dash: '2 4', marker: 'triangle' },
   { color: '#b7791f', dash: '10 4 2 4', marker: 'diamond' },
+  { color: '#6b3fa0', dash: '', marker: 'square' },
+  { color: '#444444', dash: '7 5', marker: 'circle' },
 ] as const;
 
 function Marker({ x, y, kind, color }: { x: number; y: number; kind: (typeof SERIES_STYLE)[number]['marker']; color: string }) {
