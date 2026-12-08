@@ -439,12 +439,13 @@ function HowGraded() {
           supplémentaires</strong> (parties 7 à 10) pour les plus rapides. Les élèves ne voient pas cette limite.
         </p>
         <p>
-          <strong>Note /20 = 20 × (points des questions de base + points des questions bonus) ÷ 19</strong>, plafonnée à 20 et arrondie au demi-point.
+          <strong>Note /20 = 20 × réussite sur les 19 questions de base + jusqu’à 3 points de bonus</strong>, arrondie au demi-point.
         </p>
         <ul className="list-disc pl-5">
-          <li>Chaque question vaut 1 point, de base ou bonus (une grille ou une réponse rédigée en partie juste rapporte une partie du point) ; une question non traitée compte 0.</li>
-          <li>19 points suffisent pour 20/20 : un élève qui avance plus loin a plus de chances d’y arriver. 10 questions de base justes et rien d’autre ≈ 10,5/20.</li>
-          <li>Les points bonus comptent en entier si l’élève a au moins 80 % de réponses justes sur l’ensemble du devoir, pas du tout sous 50 %, et progressivement entre les deux. Répondre vite et au hasard ne rapporte donc rien de plus.</li>
+          <li>Questions de base : chacune vaut 1 point (une grille ou une réponse rédigée en partie juste rapporte une partie du point) ; une question non traitée compte 0. 10 justes sur 19 ≈ 10,5/20.</li>
+          <li>Bonus : 3 points au plus, proportionnels aux questions supplémentaires réussies (17 questions → environ 0,18 point chacune). Répondre au hasard ne rapporte presque rien.</li>
+          <li>20/20 uniquement si toutes les questions de base sont justes ; sinon la note est plafonnée à 19,5.</li>
+          <li>Les questions bonus servent surtout à affiner les niveaux de compétences : elles comptent dans les compétences dès que l’élève les traite.</li>
           <li>Questions à cocher multiples : répondre au hasard donne 0 en moyenne. Taux avec le mauvais signe : la moitié des points.</li>
           <li>Ordre des questions : tiré au hasard pour chaque élève, mais toujours les 19 questions de base d’abord, le bonus ensuite.</li>
         </ul>
