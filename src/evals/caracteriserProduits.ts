@@ -63,14 +63,14 @@ export const CARACTERISER_LES_PRODUITS: EvalDefinition = {
   slug: 'caracteriser-les-produits',
   title: 'Caractériser les produits',
   subtitle: 'Devoir en ligne · Bac Pro MCV',
-  durationMinutes: 45,
+  durationMinutes: 60,
   orderBlocks: [
     { size: 7, shuffle: 'parts' },
     { size: 4, shuffle: 'none' },
   ],
   intro: [
     'Ce devoir est composé de sept mini-études de cas, une par notion vue en classe, puis d’une étude de cas finale qui les regroupe toutes.',
-    'Barème : chaque mini-étude de cas est notée sur 1 point (7 points en tout), l’étude de cas finale sur 13 points.',
+    'Toutes les questions sont obligatoires. Barème : chaque mini-étude de cas est notée sur 1 point (7 points en tout), l’étude de cas finale sur 13 points.',
     'Les questions s’affichent une par une ; vous pouvez revenir sur une question avec les numéros en haut de l’écran. Vos réponses sont enregistrées automatiquement.',
     'Attention : ne quittez pas cette page. Si vous changez d’onglet, de fenêtre ou de logiciel, la question affichée à ce moment vaut 0 point.',
     'La calculatrice est disponible en bas à droite de l’écran. Quand vous avez fini, cliquez sur « Terminer le devoir ».',
@@ -115,17 +115,6 @@ export const CARACTERISER_LES_PRODUITS: EvalDefinition = {
             { id: 'r6', label: 'Barre de son' },
             { id: 'r7', label: 'Piles AA' },
             { id: 'r8', label: 'Aspirateur sans fil' },
-          ],
-        },
-        {
-          id: 'q1b',
-          kind: 'choice',
-          prompt: 'Pourquoi M. Faure doit-il placer le lave-vaisselle dans la zone conseil ?',
-          options: [
-            { id: 'a', label: 'Il est acheté rarement et coûte cher : le client compare les modèles et a besoin des explications d’un vendeur.' },
-            { id: 'b', label: 'Il est lourd et difficile à porter jusqu’aux caisses.' },
-            { id: 'c', label: 'C’est un bien non durable.' },
-            { id: 'd', label: 'Il se vend tous les jours.' },
           ],
         },
         {
@@ -194,12 +183,6 @@ export const CARACTERISER_LES_PRODUITS: EvalDefinition = {
             { id: 'e', label: 'Réchaud à gaz' },
             { id: 'f', label: 'Pansements anti-ampoules' },
           ],
-        },
-        {
-          id: 'q2c',
-          kind: 'number',
-          prompt: 'Un client utilise 4 piles par mois pour sa lampe frontale. Il achète des lots de 4 piles jetables à 5,20 €. Combien dépense-t-il en piles en un an ?',
-          unit: '€',
         },
       ],
     },
@@ -379,7 +362,6 @@ export const CARACTERISER_LES_PRODUITS: EvalDefinition = {
       ],
       items: [
         { id: 'q11', kind: 'number', prompt: 'Calculez le nombre moyen de références par famille aujourd’hui.', unit: 'références' },
-        { id: 'q11c', kind: 'number', prompt: 'Calculez le nombre moyen de références par famille avec l’option 2.', unit: 'références' },
         {
           id: 'q12',
           kind: 'choice',
@@ -440,12 +422,6 @@ export const CARACTERISER_LES_PRODUITS: EvalDefinition = {
             { id: 'd', label: 'L’opercule des yaourts' },
           ],
         },
-        {
-          id: 'q14b',
-          kind: 'number',
-          prompt: 'La réserve reçoit 150 cartons par mois. Si des caisses réutilisables remplacent 40 % des cartons, combien de cartons restera-t-il chaque mois ?',
-          unit: 'cartons',
-        },
       ],
     },
     /* ------------------------------------------------ 7 · marques */
@@ -484,7 +460,6 @@ export const CARACTERISER_LES_PRODUITS: EvalDefinition = {
           ],
         },
         { id: 'q16', kind: 'number', prompt: 'Calculez la part des MDD dans les ventes de pâtes (en quantité).', unit: '%', hint: 'Arrondissez au dixième.' },
-        { id: 'q16c', kind: 'number', prompt: 'Calculez l’écart de prix de Petit Budget par rapport à la marque nationale Pastarina.', unit: '%', hint: SIGNE },
       ],
     },
     /* ================================================ Étude de cas finale · /13 */
@@ -515,7 +490,6 @@ export const CARACTERISER_LES_PRODUITS: EvalDefinition = {
           ],
         },
         { id: 'f3', kind: 'number', prompt: 'Calculez le taux d’évolution des ventes de chaussures de trail entre N−1 et N.', unit: '%', hint: SIGNE },
-        { id: 'f4', kind: 'number', prompt: 'Calculez le taux d’évolution des ventes de tentes familiales entre N−2 et N.', unit: '%', hint: SIGNE },
         {
           id: 'f13',
           kind: 'number',
@@ -656,17 +630,6 @@ export const CARACTERISER_LES_PRODUITS: EvalDefinition = {
             { id: 'r3', label: 'La palette filmée' },
             { id: 'r4', label: 'Le logo, la photo et la mention imprimés sur l’étui' },
             { id: 'r5', label: 'Le sachet zippé du filtre de rechange' },
-          ],
-        },
-        {
-          id: 'f10',
-          kind: 'choice',
-          prompt: 'Un collègue affirme : « La gourde, c’est le conditionnement. » A-t-il raison ?',
-          options: [
-            { id: 'a', label: 'Non : la gourde est le produit vendu, pas ce qui l’entoure.' },
-            { id: 'b', label: 'Oui : comme une bouteille d’eau, elle contient un liquide.' },
-            { id: 'c', label: 'Oui : c’est elle que le client tient en main.' },
-            { id: 'd', label: 'Non : la gourde est un emballage de transport.' },
           ],
         },
         {
