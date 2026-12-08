@@ -261,6 +261,24 @@ export const CARACTERISER_LES_PRODUITS: EvalDefinition = {
             ],
           },
         },
+        {
+          title: 'Graphique · Évolution des ventes de Raquettes & Co (en unités)',
+          chart: {
+            labels: ['N−3', 'N−2', 'N−1', 'N'],
+            yLabel: 'Unités vendues',
+            yStep: 50,
+            ariaLabel:
+              'Padel : 50, 100, 190, 300. Badminton : stable autour de 305. Rollers : 200, 150, 105, 63. Pickleball : 18 en N seulement. Corde à sauter lestée : 40, 80, 150, 240. Step : 120, 90, 63, 40.',
+            series: [
+              { name: 'Raquette de padel', values: [50, 100, 190, 300] },
+              { name: 'Raquette de badminton', values: [300, 310, 305, 309] },
+              { name: 'Rollers en ligne', values: [200, 150, 105, 63] },
+              { name: 'Raquette de pickleball', values: [null, null, null, 18] },
+              { name: 'Corde à sauter lestée', values: [40, 80, 150, 240] },
+              { name: 'Step d’aérobic', values: [120, 90, 63, 40] },
+            ],
+          },
+        },
       ],
       items: [
         {
@@ -511,7 +529,24 @@ export const CARACTERISER_LES_PRODUITS: EvalDefinition = {
       id: 'k2',
       title: 'Étude de cas finale · Cimes & Sentiers · Le cycle de vie',
       intro: FINALE_CONTEXTE,
-      docs: [FINALE_VENTES],
+      docs: [
+        FINALE_VENTES,
+        {
+          title: 'Document 1 bis · Ventes de quatre produits en graphique (en unités)',
+          chart: {
+            labels: ['N−2', 'N−1', 'N'],
+            yLabel: 'Unités vendues',
+            yStep: 100,
+            ariaLabel: 'Chaussures de trail : 200, 260, 351. Tente familiale : 70, 63, 49. Montre GPS : 30, 45, 63. Gourde filtrante Cimes : 35 en N seulement.',
+            series: [
+              { name: 'Chaussures de trail', values: [200, 260, 351] },
+              { name: 'Tente familiale 6 places', values: [70, 63, 49] },
+              { name: 'Montre GPS outdoor', values: [30, 45, 63] },
+              { name: 'Gourde filtrante Cimes', values: [null, null, 35] },
+            ],
+          },
+        },
+      ],
       items: [
         {
           id: 'f5',
