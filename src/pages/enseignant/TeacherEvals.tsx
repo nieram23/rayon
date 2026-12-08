@@ -439,12 +439,13 @@ function HowGraded() {
           supplémentaires</strong> (parties 7 à 10) pour les plus rapides. Les élèves ne voient pas cette limite.
         </p>
         <p>
-          <strong>Note /20 = 16 × maîtrise + 4 × justesse × part traitée + 3 × réussite du bonus × justesse</strong>, plafonnée à 20 et arrondie au demi-point.
+          <strong>Note /20 = 14 × maîtrise + 6 × justesse² × √(part traitée) + 3 × réussite du bonus × justesse²</strong>, plafonnée à 20 et arrondie au demi-point.
         </p>
         <ul className="list-disc pl-5">
           <li>Maîtrise : points obtenus sur la partie attendue ; une question non traitée compte 0.</li>
           <li>Justesse : points obtenus sur les questions auxquelles l’élève a répondu. Un élève lent mais appliqué garde une bonne justesse ; un élève rapide mais négligé la perd.</li>
           <li>Bonus : il ne rapporte vraiment qu’à l’élève qui répond juste ; répondre vite et au hasard ne rapporte presque rien.</li>
+          <li>Ordre des questions : tiré au hasard pour chaque élève, mais toujours les 19 questions de base d’abord, le bonus ensuite.</li>
           <li>Questions à cocher multiples : répondre au hasard donne 0 en moyenne. Taux avec le mauvais signe : la moitié des points.</li>
         </ul>
         <p>

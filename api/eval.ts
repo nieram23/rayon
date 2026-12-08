@@ -321,9 +321,9 @@ function scoreItem(k: KeyItem, a: unknown): { ratio: number; matched?: string[] 
 
 /**
  * Note sur 20 :
- *   16 × maîtrise (points obtenus sur la partie attendue, les questions non traitées comptent 0)
- * +  4 × justesse × couverture (soin des réponses données, proportionnel à la part traitée)
- * +  3 × réussite du bonus × justesse (le bonus ne rapporte vraiment qu'à qui répond juste)
+ *   14 × maîtrise (points obtenus sur la partie attendue, les questions non traitées comptent 0)
+ * +  6 × justesse² × √couverture (soin des réponses données ; un élève lent mais juste en garde l'essentiel)
+ * +  3 × réussite du bonus × justesse² (le bonus ne rapporte vraiment qu'à qui répond juste)
  * plafonnée à 20.
  */
 export function gradeSubmission(key: EvalKey, answers: Answers, overrides: Record<string, unknown> = {}): Grade {
@@ -361,7 +361,7 @@ export function gradeSubmission(key: EvalKey, answers: Answers, overrides: Recor
   const coverage = coreMax ? coreAttemptedMax / coreMax : 0;
   const precision = attemptedMax ? attemptedEarned / attemptedMax : 0;
   const bonusRatio = bonusMax ? bonusEarned / bonusMax : 0;
-  const noteExact = Math.min(20, 16 * mastery + 4 * precision * coverage + 3 * bonusRatio * precision);
+  const noteExact = Math.min(20, 14 * mastery + 6 * precision * precision * Math.sqrt(coverage) + 3 * bonusRatio * precision * precision);
 
   // Notions : deux questions de forme différente vérifient chaque notion.
   const notions: Record<string, NotionStatus> = {};
