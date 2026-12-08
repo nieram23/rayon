@@ -31,7 +31,7 @@ export interface SavePayload {
   lastName: string;
   firstName: string;
   answers: EvalAnswers;
-  meta: { activeSeconds: number; leaves: number; lastPart: number; seed: number };
+  meta: { activeSeconds: number; leaves: number; lastPart: number; seed: number; penalized: string[] };
   submit?: boolean;
 }
 
@@ -52,6 +52,7 @@ export interface ItemResult {
   expected: string;
   review: boolean;
   overridden: boolean;
+  penalized: boolean;
   matched?: string[];
 }
 
@@ -71,6 +72,8 @@ export interface Grade {
   comps: Record<CompId, { level: number; ratio: number }>;
   notions: Record<string, NotionStatus>;
   toReview: number;
+  groups: Record<string, { earned: number; max: number }>;
+  penalized: number;
 }
 
 export interface Submission {
@@ -79,7 +82,7 @@ export interface Submission {
   last_name: string;
   first_name: string;
   answers: EvalAnswers;
-  meta: { activeSeconds?: number; leaves?: number; lastPart?: number; seed?: number };
+  meta: { activeSeconds?: number; leaves?: number; lastPart?: number; seed?: number; penalized?: string[] };
   overrides: Record<string, number>;
   status: 'draft' | 'submitted';
   started_at: string;
@@ -88,13 +91,25 @@ export interface Submission {
   grade: Grade;
 }
 
+export interface EvalGroup {
+  id: string;
+  label: string;
+  points: number;
+  items: string[];
+}
+
 export interface ListResult {
   submissions: Submission[];
   competences: Record<CompId, string>;
   notions: Record<string, string>;
+  groups: EvalGroup[];
 }
 
 export const listCopies = (evalId: string) => post<ListResult>({ action: 'list', evalId }, true);
 export const overridePoints = (id: string, itemId: string, points: number | null) => post({ action: 'override', id, itemId, points }, true);
 export const reopenCopy = (id: string) => post({ action: 'reopen', id }, true);
 export const deleteCopy = (id: string) => post({ action: 'delete', id }, true);
+
+/** Points corrigés hors de Rayon (fichier renvoyé par Claude) : [{ copyId, itemId, points }]. */
+export const importPoints = (evalId: string, points: { copyId: string; itemId: string; points: number }[]) =>
+  post<{ ok: true; applied: number; rejected: string[] }>({ action: 'importPoints', evalId, points }, true);

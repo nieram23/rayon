@@ -18,6 +18,8 @@ interface Copy {
   seed: number;
   activeSeconds: number;
   leaves: number;
+  /** Questions affichées au moment où l'élève a quitté la page : 0 point. */
+  penalized?: string[];
   part: number;
   submitted: boolean;
 }
@@ -203,6 +205,9 @@ function Work({ def, initial, onSubmitted }: { def: EvalDefinition; initial: Cop
   const dirty = useRef(true);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const topRef = useRef<HTMLDivElement>(null);
+  const currentIdRef = useRef<string | null>(null);
+  const currentNumRef = useRef(1);
+  const [leftOn, setLeftOn] = useState<number | null>(null);
 
   const update = useCallback(
     (fn: (c: Copy) => Copy) => {
@@ -228,7 +233,7 @@ function Work({ def, initial, onSubmitted }: { def: EvalDefinition; initial: Cop
           lastName: c.lastName,
           firstName: c.firstName,
           answers: c.answers,
-          meta: { activeSeconds: c.activeSeconds, leaves: c.leaves, lastPart: c.part, seed: c.seed },
+          meta: { activeSeconds: c.activeSeconds, leaves: c.leaves, lastPart: c.part, seed: c.seed, penalized: c.penalized ?? [] },
           submit,
         });
         setSave('saved');
@@ -277,13 +282,34 @@ function Work({ def, initial, onSubmitted }: { def: EvalDefinition; initial: Cop
         writeCopy(def.id, n);
       }
     }, 5000);
-    const onVis = () => {
-      if (document.visibilityState === 'hidden') {
-        update((c) => ({ ...c, leaves: c.leaves + 1 }));
-        dirty.current = true;
-        void push();
-      }
+    // Anti-triche : quitter la page (autre onglet, autre fenêtre, autre logiciel) met la question affichée à 0.
+    const penalize = () => {
+      const id = currentIdRef.current;
+      update((c) => ({
+        ...c,
+        leaves: c.leaves + 1,
+        penalized: id && !(c.penalized ?? []).includes(id) ? [...(c.penalized ?? []), id] : c.penalized,
+      }));
+      setLeftOn(currentNumRef.current);
+      dirty.current = true;
+      void push();
     };
+    let blurTimer: ReturnType<typeof setTimeout> | null = null;
+    const onVis = () => {
+      if (document.visibilityState === 'hidden') penalize();
+    };
+    const onBlur = () => {
+      if (blurTimer) clearTimeout(blurTimer);
+      // Petit délai : un clic dans la barre d'adresse ou une notification ne compte pas.
+      blurTimer = setTimeout(() => {
+        if (!document.hasFocus() && document.visibilityState === 'visible') penalize();
+      }, 1500);
+    };
+    const onFocus = () => {
+      if (blurTimer) clearTimeout(blurTimer);
+    };
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
     const onUnload = (e: BeforeUnloadEvent) => {
       if (dirty.current) e.preventDefault();
     };
@@ -291,6 +317,9 @@ function Work({ def, initial, onSubmitted }: { def: EvalDefinition; initial: Cop
     window.addEventListener('beforeunload', onUnload);
     return () => {
       clearInterval(tick);
+      if (blurTimer) clearTimeout(blurTimer);
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onVis);
       window.removeEventListener('beforeunload', onUnload);
     };
@@ -307,6 +336,8 @@ function Work({ def, initial, onSubmitted }: { def: EvalDefinition; initial: Cop
   const sequence = useMemo(() => buildSequence(def, copy.seed), [def, copy.seed]);
   const pos = Math.min(Math.max(copy.part, 0), sequence.length - 1);
   const current = sequence[pos];
+  currentIdRef.current = current.item.id;
+  currentNumRef.current = pos + 1;
 
   const goTo = (i: number) => {
     update((c) => ({ ...c, part: i }));
@@ -371,6 +402,19 @@ function Work({ def, initial, onSubmitted }: { def: EvalDefinition; initial: Cop
           <div className="h-full rounded-full bg-p1 transition-[width]" style={{ width: `${(answered / total) * 100}%` }} />
         </div>
       </nav>
+
+      {leftOn !== null && (
+        <div className="mt-5 flex items-start gap-3 rounded-2xl border border-m1/40 bg-m1/10 p-4 text-m1" role="alert">
+          <AlertTriangle className="mt-0.5 size-5 shrink-0" aria-hidden />
+          <p className="flex-1">
+            <strong>Tu as quitté la page pendant la question {leftOn} : elle vaut 0 point.</strong> Reste sur cette page jusqu’à la fin du devoir (la
+            calculatrice est en bas à droite).
+          </p>
+          <button type="button" onClick={() => setLeftOn(null)} className="font-bold underline underline-offset-4">
+            J’ai compris
+          </button>
+        </div>
+      )}
 
       <QuestionView q={current} num={pos + 1} total={total} copy={copy} onAnswer={setAnswer} />
 
@@ -472,15 +516,19 @@ export interface SequencedQuestion {
 /**
  * Ordre des questions propre à une copie : chaque bloc de parties est mélangé séparément
  * (la partie attendue d'abord, le supplément ensuite), pour que deux voisins n'aient pas la même question à l'écran.
+ * Avec des études de cas, ce sont les cas qui sont mélangés ; leurs questions restent dans l'ordre.
  */
 export function buildSequence(def: EvalDefinition, seed: number): SequencedQuestion[] {
-  const blocks = def.orderBlocks ?? [def.parts.length];
+  const blocks = def.orderBlocks ?? [{ size: def.parts.length, shuffle: 'items' as const }];
   const out: SequencedQuestion[] = [];
   let start = 0;
-  blocks.forEach((size, b) => {
-    const qs = def.parts.slice(start, start + size).flatMap((part) => part.items.map((item) => ({ item, part })));
-    out.push(...shuffled(qs, seed, `bloc-${b}`));
-    start += size;
+  blocks.forEach((block, b) => {
+    const parts = def.parts.slice(start, start + block.size);
+    const qs = (ps: EvalPart[]) => ps.flatMap((part) => part.items.map((item) => ({ item, part })));
+    if (block.shuffle === 'items') out.push(...shuffled(qs(parts), seed, `bloc-${b}`));
+    else if (block.shuffle === 'parts') out.push(...qs(shuffled(parts, seed, `bloc-${b}`)));
+    else out.push(...qs(parts));
+    start += block.size;
   });
   return out;
 }
@@ -529,6 +577,9 @@ function QuestionView({ q, num, total, copy, onAnswer }: { q: SequencedQuestion;
           )}
         </div>
       ))}
+      {(copy.penalized ?? []).includes(item.id) && (
+        <p className="mt-4 rounded-xl bg-m1/10 px-4 py-2 text-[0.9rem] font-bold text-m1">Page quittée pendant cette question : elle vaut 0 point.</p>
+      )}
       <div id={`q-${item.id}`} className="mt-5">
         <ItemView key={item.id} num={num} item={item} value={copy.answers[item.id]} seed={copy.seed} onChange={(v) => onAnswer(item.id, v)} />
       </div>

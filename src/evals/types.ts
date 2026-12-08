@@ -47,10 +47,12 @@ export interface EvalDefinition {
   intro: string[];
   parts: EvalPart[];
   /**
-   * Blocs de parties mélangés séparément (ordre aléatoire des questions par copie).
-   * Ex. [6, 2] : questions des parties 1 à 6 mélangées, puis celles des parties 7 et 8.
+   * Ordre des questions, tiré au hasard pour chaque copie, par blocs de parties consécutives :
+   * 'items' mélange toutes les questions du bloc, 'parts' mélange les parties (études de cas)
+   * en gardant l'ordre des questions dans chacune, 'none' garde l'ordre.
+   * Ex. [{ size: 7, shuffle: 'parts' }, { size: 4, shuffle: 'none' }].
    */
-  orderBlocks?: number[];
+  orderBlocks?: { size: number; shuffle: 'items' | 'parts' | 'none' }[];
 }
 
 export type EvalAnswer = string | string[] | Record<string, string>;
