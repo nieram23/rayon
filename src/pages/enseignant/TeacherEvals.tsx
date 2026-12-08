@@ -491,8 +491,8 @@ function HowGraded() {
           différente : si l’élève réussit l’une et rate l’autre, la notion est « fragile » (réponse au hasard probable) et la compétence perd 10 %.
         </p>
         <p>
-          <strong>Réponses rédigées</strong> : notées automatiquement par mots-clés, à relire. Pour une correction complète, télécharge « Copies pour correction (JSON) »,
-          envoie le fichier à Claude, puis importe le fichier de points qu’il te renvoie avec « Importer une correction ».
+          <strong>Correction par Claude</strong> : toutes les questions sont corrigées automatiquement. Pour une relecture complète, télécharge « Copies pour correction
+          (JSON) », envoie le fichier à Claude, puis importe le fichier de points qu’il te renvoie avec « Importer une correction ».
         </p>
       </div>
     </details>
