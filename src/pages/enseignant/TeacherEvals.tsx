@@ -1,12 +1,12 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, ChevronDown, ChevronRight, ClipboardList, Copy, Download, ExternalLink, Info, Loader2, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, FileJson, Upload, ChevronDown, ChevronRight, ClipboardList, Copy, Download, ExternalLink, Info, Loader2, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
 import { EVALS, evalUrl, findEval } from '../../evals';
 import type { EvalAnswer, EvalDefinition, EvalItem } from '../../evals/types';
 import { cx } from '../../lib/theme';
 import { downloadText } from '../../lib/exportCsv';
 import { Button, EmptyState, SectionHeader, Stat } from '../../components/ui';
-import { deleteCopy, listCopies, overridePoints, reopenCopy, type CompId, type ListResult, type NotionStatus, type Submission } from '../../services/evalApi';
+import { deleteCopy, importPoints, listCopies, overridePoints, reopenCopy, type CompId, type ListResult, type NotionStatus, type Submission } from '../../services/evalApi';
 
 const COMP_ORDER: CompId[] = ['ARG', 'MES', 'ACT', 'VAL'];
 const COMP_SHORT: Record<CompId, string> = { ARG: 'Argum.', MES: 'Mesurer', ACT: 'Actions', VAL: 'Valoriser' };
@@ -79,6 +79,7 @@ export function TeacherEvalResults() {
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [onlySubmitted, setOnlySubmitted] = useState(false);
+  const [importing, setImporting] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -123,6 +124,12 @@ export function TeacherEvalResults() {
             <Button variant="secondary" disabled={!rows.length || !data} onClick={() => data && downloadText(`evaluation-${def.id}.csv`, buildCsv(rows, data))}>
               <Download className="size-4" aria-hidden /> Export Pronote (CSV)
             </Button>
+            <Button variant="secondary" disabled={!rows.length || !data} onClick={() => data && downloadText(`copies-${def.id}.json`, buildCorrectionExport(def, rows, data))}>
+              <FileJson className="size-4" aria-hidden /> Copies pour correction (JSON)
+            </Button>
+            <Button variant="secondary" disabled={!data} onClick={() => setImporting(true)}>
+              <Upload className="size-4" aria-hidden /> Importer une correction
+            </Button>
           </div>
         }
       />
@@ -147,6 +154,19 @@ export function TeacherEvalResults() {
           </div>
 
           <div className="card p-5">
+            <h3 className="font-bold">Barème (moyenne de la classe)</h3>
+            <ul className="mt-3 mb-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {data.groups.map((g) => {
+                const v = avg(rows.map((r) => r.grade.groups[g.id]?.earned ?? 0));
+                return (
+                  <li key={g.id} className="rounded-xl bg-paper px-3 py-2 text-[0.88rem]">
+                    <span className="font-bold">{g.label}</span>
+                    <br />
+                    {v === null ? '—' : `${fmt(v, 2)} / ${g.points}`}
+                  </li>
+                );
+              })}
+            </ul>
             <h3 className="font-bold">Compétences de la classe (moyenne sur 6)</h3>
             <ul className="mt-3 grid gap-3 sm:grid-cols-2">
               {COMP_ORDER.map((c) => {
@@ -194,8 +214,9 @@ export function TeacherEvalResults() {
                     <th className="px-3 py-2">Élève</th>
                     <th className="px-2 py-2">Statut</th>
                     <th className="px-2 py-2">Temps</th>
-                    <th className="px-2 py-2" title="Part de la partie attendue traitée">Traité</th>
-                    <th className="px-2 py-2" title="Questions supplémentaires traitées">Bonus</th>
+                    <th className="px-2 py-2" title="Part des questions traitées">Traité</th>
+                    <th className="px-2 py-2" title="Mini-études de cas (1 point chacune)">Cas /7</th>
+                    <th className="px-2 py-2" title="Étude de cas finale">Finale /13</th>
                     <th className="px-2 py-2">Note /20</th>
                     {COMP_ORDER.map((c) => (
                       <th key={c} className="px-2 py-2" title={data.competences[c]}>
@@ -222,7 +243,8 @@ export function TeacherEvalResults() {
                         </td>
                         <td className="px-2 py-2 tabular-nums">{minutes(s.meta.activeSeconds)} min</td>
                         <td className="px-2 py-2 tabular-nums">{Math.round(s.grade.coverage * 100)} %</td>
-                        <td className="px-2 py-2 tabular-nums">{s.grade.bonusAttempted}</td>
+                        <td className="px-2 py-2 tabular-nums">{fmt(casesTotal(s), 2)}</td>
+                        <td className="px-2 py-2 tabular-nums">{fmt(s.grade.groups.final?.earned ?? 0, 2)}</td>
                         <td className="px-2 py-2 font-display text-[1.05rem] font-bold tabular-nums">{fmt(s.grade.note)}</td>
                         {COMP_ORDER.map((c) => (
                           <td key={c} className="px-2 py-2">
@@ -235,7 +257,7 @@ export function TeacherEvalResults() {
                       </tr>
                       {open === s.id && (
                         <tr>
-                          <td colSpan={7 + COMP_ORDER.length} className="border-t border-line bg-white p-0">
+                          <td colSpan={9 + COMP_ORDER.length} className="border-t border-line bg-white p-0">
                             <Detail def={def} s={s} data={data} onChanged={load} />
                           </td>
                         </tr>
@@ -247,6 +269,7 @@ export function TeacherEvalResults() {
             </div>
           )}
           <HowGraded />
+          {importing && <ImportModal evalId={def.id} onClose={() => setImporting(false)} onDone={load} />}
         </>
       )}
       {!data && !error && (
@@ -258,6 +281,18 @@ export function TeacherEvalResults() {
   );
 }
 
+/** Score du groupe (mini-étude de cas ou étude finale) qui commence par cette question. */
+function groupScore(data: ListResult, s: Submission, firstItemId?: string) {
+  const g = data.groups.find((x) => x.items[0] === firstItemId);
+  if (!g) return null;
+  return <span className="ml-2 text-ink">— {fmt(s.grade.groups[g.id]?.earned ?? 0, 2)} / {g.points}</span>;
+}
+
+const casesTotal = (s: Submission) =>
+  Object.entries(s.grade.groups)
+    .filter(([id]) => id !== 'final')
+    .reduce((sum, [, g]) => sum + g.earned, 0);
+
 function Level({ value, small }: { value: number | null; small?: boolean }) {
   if (value === null) return <span className="text-ink-3">—</span>;
   const color = value >= 5 ? 'bg-m4 text-white' : value >= 4 ? 'bg-m3 text-white' : value >= 2.5 ? 'bg-m2 text-ink' : 'bg-m1 text-white';
@@ -267,9 +302,9 @@ function Level({ value, small }: { value: number | null; small?: boolean }) {
 function Alerts({ s }: { s: Submission }) {
   const fragile = Object.values(s.grade.notions).filter((n) => n === 'fragile').length;
   const out: string[] = [];
+  if (s.grade.penalized) out.push(`${s.grade.penalized} question${s.grade.penalized > 1 ? 's' : ''} à 0 (page quittée)`);
   if (s.grade.toReview) out.push(`${s.grade.toReview} à relire`);
   if (fragile) out.push(`${fragile} notion${fragile > 1 ? 's' : ''} fragile${fragile > 1 ? 's' : ''}`);
-  if ((s.meta.leaves ?? 0) >= 3) out.push(`${s.meta.leaves} sorties de page`);
   return out.length ? <span className="text-[#a5401f]">{out.join(' · ')}</span> : <span className="text-ink-3">—</span>;
 }
 
@@ -304,18 +339,18 @@ function Detail({ def, s, data, onChanged }: { def: EvalDefinition; s: Submissio
     <div className="flex flex-col gap-5 p-5">
       <div className="flex flex-wrap gap-x-6 gap-y-1 text-[0.88rem] text-ink-2">
         <span>
-          Questions de base : <strong>{fmt(g.coreEarned, 2)}</strong> / {fmt(g.coreMax)} · traitée à {Math.round(g.coverage * 100)} %
+          Mini-études de cas : <strong>{fmt(casesTotal(s), 2)}</strong> / 7
         </span>
         <span>
-          Justesse des réponses : <strong>{Math.round(g.precision * 100)} %</strong>
+          Étude de cas finale : <strong>{fmt(g.groups.final?.earned ?? 0, 2)}</strong> / 13
         </span>
         <span>
-          Bonus : <strong>{fmt(g.bonusEarned, 2)}</strong> / {fmt(g.bonusMax)}
+          Questions traitées : {Math.round(g.coverage * 100)} % · justesse {Math.round(g.precision * 100)} %
         </span>
         <span>
           Note exacte : <strong>{fmt(g.noteExact, 2)}</strong> → {fmt(g.note)} / 20
         </span>
-        <span>Sorties de page : {s.meta.leaves ?? 0}</span>
+        <span>Sorties de page : {s.meta.leaves ?? 0}{g.penalized ? ` (${g.penalized} question${g.penalized > 1 ? 's' : ''} à 0)` : ''}</span>
         <span>Commencée le {new Date(s.started_at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</span>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -326,10 +361,11 @@ function Detail({ def, s, data, onChanged }: { def: EvalDefinition; s: Submissio
         ))}
       </div>
 
-      {def.parts.map((p, pi) => (
+      {def.parts.map((p) => (
         <section key={p.id}>
           <h4 className="eyebrow">
-            Partie {pi + 1} · {p.title}
+            {p.title}
+            {groupScore(data, s, p.items[0]?.id)}
           </h4>
           <ul className="mt-2 flex flex-col gap-2">
             {p.items.map((it) => (
@@ -383,7 +419,7 @@ function ItemResultRow({ item, s, busy, onOverride }: { item: EvalItem; s: Submi
       <div className="flex flex-wrap items-start gap-3">
         <p className="min-w-0 flex-1 text-[0.9rem] font-bold">
           {item.prompt}
-          {!r.core && <span className="ml-2 rounded-full bg-p3-soft px-2 py-0.5 text-[0.72rem] text-p3-dark">bonus</span>}
+          
         </p>
         <span className="font-display font-bold tabular-nums">
           {fmt(r.earned, 2)} / {fmt(r.max)}
@@ -391,10 +427,17 @@ function ItemResultRow({ item, s, busy, onOverride }: { item: EvalItem; s: Submi
       </div>
       <p className={cx('mt-1 whitespace-pre-wrap text-[0.9rem]', !text && 'text-ink-3 italic')}>{text || 'Pas de réponse'}</p>
       <p className="mt-1 text-[0.82rem] text-ink-3">Attendu : {r.expected}</p>
-      {item.kind === 'text' && r.attempted && (
+      {r.penalized && !r.overridden && (
+        <p className="mt-1 text-[0.82rem] font-bold text-m1">Page quittée pendant cette question : 0 point. Tu peux annuler en fixant toi-même les points.</p>
+      )}
+      {((item.kind === 'text' && r.attempted) || r.penalized) && (
         <div className="mt-2 flex flex-wrap items-center gap-2 text-[0.85rem]">
           <span className="text-ink-2">
-            {r.overridden ? 'Points fixés par toi.' : `Correction automatique${r.matched?.length ? ` : ${r.matched.join(', ')}` : ' : aucun critère repéré'} — à relire.`}
+            {r.overridden
+              ? 'Points fixés par toi.'
+              : r.penalized
+                ? 'Points :'
+                : `Correction automatique${r.matched?.length ? ` : ${r.matched.join(', ')}` : ' : aucun critère repéré'} — à relire.`}
           </span>
           <input
             value={val}
@@ -435,26 +478,22 @@ function HowGraded() {
       </summary>
       <div className="mt-3 flex flex-col gap-2">
         <p>
-          Le devoir comporte une <strong>partie attendue</strong> (parties 1 à 6, calibrée pour un élève moyen en 45 minutes) et des <strong>questions
-          supplémentaires</strong> (parties 7 à 10) pour les plus rapides. Les élèves ne voient pas cette limite.
-        </p>
-        <p>
-          <strong>Note /20 = 20 × réussite sur les 19 questions de base + jusqu’à 3 points de bonus</strong>, arrondie au demi-point.
+          <strong>Note /20 = 7 mini-études de cas sur 1 point chacune + étude de cas finale sur 13 points</strong>, arrondie au demi-point.
         </p>
         <ul className="list-disc pl-5">
-          <li>Questions de base : chacune vaut 1 point (une grille ou une réponse rédigée en partie juste rapporte une partie du point) ; une question non traitée compte 0. 10 justes sur 19 ≈ 10,5/20.</li>
-          <li>Bonus : 3 points au plus, proportionnels aux questions supplémentaires réussies (17 questions → environ 0,18 point chacune). Répondre au hasard ne rapporte presque rien.</li>
-          <li>20/20 uniquement si toutes les questions de base sont justes ; sinon la note est plafonnée à 19,5.</li>
-          <li>Les questions bonus servent surtout à affiner les niveaux de compétences : elles comptent dans les compétences dès que l’élève les traite.</li>
+          <li>Les 7 mini-études de cas (une par notion) sont présentées dans un ordre différent pour chaque élève ; l’étude de cas finale vient toujours en dernier.</li>
+          <li>Dans chaque étude de cas, toutes les questions pèsent autant. Une grille ou une réponse rédigée en partie juste rapporte une partie de la question ; une question non traitée compte 0.</li>
+          <li>Anti-triche : si l’élève quitte la page (autre onglet, autre fenêtre, autre logiciel), la question affichée à ce moment vaut 0. Tu peux annuler en fixant toi-même les points.</li>
           <li>Questions à cocher multiples : répondre au hasard donne 0 en moyenne. Taux avec le mauvais signe : la moitié des points.</li>
-          <li>Ordre des questions : tiré au hasard pour chaque élève, mais toujours les 19 questions de base d’abord, le bonus ensuite.</li>
         </ul>
         <p>
-          <strong>Compétences (0 à 6)</strong> : réussite sur les questions de la compétence (partie attendue, plus le bonus traité). Chaque notion est vérifiée par au
-          moins deux questions de forme différente : si l’élève réussit l’une et rate l’autre, la notion est « fragile » (réponse au hasard probable) et la compétence
-          perd 10 %.
+          <strong>Compétences (0 à 6)</strong> : réussite sur toutes les questions de la compétence. Chaque notion est vérifiée par au moins deux questions de forme
+          différente : si l’élève réussit l’une et rate l’autre, la notion est « fragile » (réponse au hasard probable) et la compétence perd 10 %.
         </p>
-        <p>Les réponses rédigées sont notées automatiquement par mots-clés : relis-les et fixe toi-même les points si besoin, la note se recalcule.</p>
+        <p>
+          <strong>Réponses rédigées</strong> : notées automatiquement par mots-clés, à relire. Pour une correction complète, télécharge « Copies pour correction (JSON) »,
+          envoie le fichier à Claude, puis importe le fichier de points qu’il te renvoie avec « Importer une correction ».
+        </p>
       </div>
     </details>
   );
@@ -465,7 +504,7 @@ function buildCsv(rows: Submission[], data: ListResult) {
     const t = String(v);
     return /[;"\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
   };
-  const head = ['NOM', 'Prénom', 'Statut', 'Note /20', 'Note exacte', ...COMP_ORDER.map((c) => `${data.competences[c]} (/6)`), 'Temps (min)'];
+  const head = ['NOM', 'Prénom', 'Statut', 'Note /20', 'Note exacte', ...data.groups.map((g) => `${g.label} (/${g.points})`), ...COMP_ORDER.map((c) => `${data.competences[c]} (/6)`), 'Questions à 0 (page quittée)', 'Temps (min)'];
   const lines = rows.map((s) =>
     [
       s.last_name,
@@ -473,11 +512,143 @@ function buildCsv(rows: Submission[], data: ListResult) {
       s.status === 'submitted' ? 'Rendue' : 'Non rendue',
       fmt(s.grade.note),
       fmt(s.grade.noteExact, 2),
+      ...data.groups.map((g) => fmt(s.grade.groups[g.id]?.earned ?? 0, 2)),
       ...COMP_ORDER.map((c) => s.grade.comps[c].level),
+      s.grade.penalized,
       minutes(s.meta.activeSeconds),
     ]
       .map(esc)
       .join(';'),
   );
   return '﻿' + [head.map(esc).join(';'), ...lines].join('\r\n');
+}
+
+/* ------------------------------------------------------------------ */
+/* Correction hors de Rayon (Claude)                                   */
+/* ------------------------------------------------------------------ */
+
+/** Copies et énoncés dans un format lisible par Claude, pour une correction complète. */
+function buildCorrectionExport(def: EvalDefinition, rows: Submission[], data: ListResult) {
+  const groupOf = (id: string) => data.groups.find((g) => g.items.includes(id));
+  const sample = rows[0]?.grade.items ?? {};
+  const questions = def.parts.flatMap((p) =>
+    p.items.map((it) => ({
+      id: it.id,
+      etude_de_cas: groupOf(it.id)?.label ?? p.title,
+      contexte: p.intro ?? '',
+      documents: (p.docs ?? []).map((d) => ({ titre: d.title, texte: d.text ?? [], tableau: d.table ?? null })),
+      type: it.kind,
+      enonce: it.prompt,
+      ...('options' in it ? { propositions: it.options } : {}),
+      ...(it.kind === 'grid' ? { lignes: it.rows, colonnes: it.columns } : {}),
+      ...(it.kind === 'number' && it.unit ? { unite: it.unit } : {}),
+      reponse_attendue: sample[it.id]?.expected ?? '',
+      points_max: sample[it.id]?.max ?? 1,
+    })),
+  );
+  const copies = rows.map((s) => ({
+    copyId: s.id,
+    nom: s.last_name,
+    prenom: s.first_name,
+    statut: s.status === 'submitted' ? 'rendue' : 'non rendue',
+    note_auto_sur_20: s.grade.note,
+    reponses: Object.fromEntries(
+      def.parts.flatMap((p) =>
+        p.items.map((it) => {
+          const r = s.grade.items[it.id];
+          return [
+            it.id,
+            {
+              reponse: answerText(it, s.answers[it.id]) || null,
+              brut: s.answers[it.id] ?? null,
+              points_auto: r?.earned ?? 0,
+              page_quittee: !!r?.penalized,
+              points_fixes_par_le_professeur: r?.overridden ?? false,
+            },
+          ];
+        }),
+      ),
+    ),
+  }));
+  return JSON.stringify(
+    {
+      format: 'rayon-eval-copies/1',
+      consigne_pour_claude:
+        'Corrige chaque réponse (surtout les réponses rédigées) avec la réponse attendue et points_max. Une question à page_quittee: true vaut 0 sauf avis contraire du professeur. ' +
+        `Renvoie un fichier JSON { "format": "rayon-eval-points/1", "evalId": "${def.id}", "points": [{ "copyId": "…", "itemId": "…", "points": 0.5, "commentaire": "…" }] } ` +
+        'avec uniquement les questions dont tu changes les points.',
+      evalId: def.id,
+      titre: def.title,
+      exporte_le: new Date().toISOString(),
+      bareme: data.groups.map((g) => ({ etude_de_cas: g.label, points: g.points, questions: g.items })),
+      questions,
+      copies,
+    },
+    null,
+    2,
+  );
+}
+
+function ImportModal({ evalId, onClose, onDone }: { evalId: string; onClose: () => void; onDone: () => Promise<void> }) {
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const run = async () => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const json = JSON.parse(text) as { evalId?: string; points?: { copyId: string; itemId: string; points: number }[] };
+      if (json.evalId && json.evalId !== evalId) throw new Error('Ce fichier concerne une autre évaluation.');
+      if (!Array.isArray(json.points) || !json.points.length) throw new Error('Aucun point trouvé dans ce fichier.');
+      const res = await importPoints(
+        evalId,
+        json.points.map(({ copyId, itemId, points }) => ({ copyId, itemId, points })),
+      );
+      await onDone();
+      setMsg(`${res.applied} question${res.applied > 1 ? 's' : ''} corrigée${res.applied > 1 ? 's' : ''}.${res.rejected.length ? ` Ignorées : ${res.rejected.join(', ')}.` : ''}`);
+    } catch (e) {
+      setMsg(e instanceof SyntaxError ? 'Fichier illisible : ce n’est pas du JSON.' : e instanceof Error ? e.message : 'Import impossible.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="fixed inset-0 z-40 grid place-items-center bg-ink/50 px-4" onClick={onClose}>
+      <div role="dialog" aria-modal="true" className="card flex w-full max-w-2xl flex-col gap-3 p-6" onClick={(e) => e.stopPropagation()}>
+        <h2 className="font-display text-[1.3rem] font-extrabold">Importer une correction</h2>
+        <p className="text-[0.92rem] text-ink-2">
+          Choisis le fichier de points renvoyé par Claude, ou colle son contenu. Les points importés remplacent la correction automatique des questions concernées ; tu
+          peux toujours les modifier ensuite.
+        </p>
+        <input
+          type="file"
+          accept=".json,application/json"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) void f.text().then(setText);
+          }}
+        />
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          rows={8}
+          className="w-full rounded-xl border border-line-2 bg-white p-3 font-mono text-[0.8rem]"
+          placeholder='{ "format": "rayon-eval-points/1", "points": [...] }'
+        />
+        {msg && (
+          <p className="rounded-xl bg-paper p-3 text-[0.9rem]" role="status">
+            {msg}
+          </p>
+        )}
+        <div className="flex flex-wrap gap-3">
+          <Button variant="secondary" onClick={onClose}>
+            Fermer
+          </Button>
+          <Button disabled={busy || !text.trim()} onClick={() => void run()}>
+            {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Upload className="size-4" aria-hidden />} Importer les points
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
 }

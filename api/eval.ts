@@ -55,10 +55,20 @@ export type KeyItem = KeyBody & {
   expected: string;
 };
 
+export interface EvalGroup {
+  id: string;
+  label: string;
+  /** Points de la note sur 20 attribués à ce groupe de questions. */
+  points: number;
+  items: string[];
+}
+
 export interface EvalKey {
   id: string;
   title: string;
   notions: Record<string, string>;
+  /** Barème : chaque mini-étude de cas et l'étude de cas finale (total 20). */
+  groups: EvalGroup[];
   items: Record<string, KeyItem>;
 }
 
@@ -74,6 +84,16 @@ const CARACTERISER: EvalKey = {
     cond: 'Conditionnement, emballage, packaging',
     marque: 'Marques',
   },
+  groups: [
+    { id: 'c1', label: 'Biens banals et biens anomaux', points: 1, items: ['q1', 'q3', 'q1c'] },
+    { id: 'c2', label: 'Biens durables et biens non durables', points: 1, items: ['q2', 'q4', 'q2c'] },
+    { id: 'c3', label: 'Calculer les taux d’évolution', points: 1, items: ['q5', 'q6', 'q6b', 'q7'] },
+    { id: 'c4', label: 'Le cycle de vie d’un produit', points: 1, items: ['q8', 'q9', 'q10'] },
+    { id: 'c5', label: 'Caractériser l’assortiment', points: 1, items: ['q11', 'q12b', 'q12'] },
+    { id: 'c6', label: 'Conditionnement et emballage', points: 1, items: ['q13', 'q14', 'b3'] },
+    { id: 'c7', label: 'Identifier les marques', points: 1, items: ['q15', 'q16', 'q17'] },
+    { id: 'final', label: 'Étude de cas finale · Altitude 23', points: 13, items: ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11'] },
+  ],
   items: {
     // ---------------- Partie 1 · produits
     q1: {
@@ -84,7 +104,7 @@ const CARACTERISER: EvalKey = {
     q2: {
       kind: 'grid', points: 1, comp: 'VAL', notion: 'durable', core: true,
       answer: { r1: 'ND', r2: 'D', r3: 'ND', r4: 'D', r5: 'ND', r6: 'D' },
-      expected: 'Cartouche ND · Tente D · Crème solaire ND · Raquette D · Gel ND · Casque D',
+      expected: 'Cartouche ND · Tente D · Crème solaire ND · Bâtons D · Gel ND · Réchaud D',
     },
     q3: { kind: 'choice', points: 1, comp: 'ARG', notion: 'banal', core: true, answer: 'a', options: 4, expected: 'Bien banal : achat fréquent, par habitude' },
     q4: {
@@ -113,20 +133,20 @@ const CARACTERISER: EvalKey = {
     q12: {
       kind: 'grid', points: 1, comp: 'ACT', notion: 'assort', core: true,
       answer: { r1: 'pl', r2: 'pp', r3: 'ml', r4: 'mp' },
-      expected: 'Escalade plus large · Coloris plus profond · Nutrition moins large · Marques moins profond',
+      expected: 'Skateboard plus large · Coloris plus profond · Accessoires moins large · Marques moins profond',
     },
     // ---------------- Partie 5 · conditionnement
     q13: {
       kind: 'grid', points: 1, comp: 'VAL', notion: 'cond', core: true,
       answer: { r1: 'C', r2: 'E', r3: 'P', r4: 'E', r5: 'C', r6: 'P' },
-      expected: 'Tube C · Carton de 24 E · Couleurs et logo P · Film du pack E · Flacon C · Forme du flacon P',
+      expected: 'Pot de miel C · Carton de 12 E · Étiquette et couleurs P · Film du lot E · Bouteille C · Forme du flacon P',
     },
     q14: { kind: 'choice', points: 1, comp: 'VAL', notion: 'cond', core: true, answer: 'a', options: 4, expected: "L'étui en carton (la gourde est le produit)" },
     // ---------------- Partie 6 · marques
     q15: {
       kind: 'grid', points: 1, comp: 'VAL', notion: 'marque', core: true,
       answer: { r1: 'mn', r2: 'ens', r3: 'pp', r4: 'prem', r5: 'propre' },
-      expected: 'Nordvik MN · MarchéPlus MDD enseigne · Prix Malin premier prix · Terre d’Origine premium · Velika MDD propre',
+      expected: 'Café Maestro MN · MarchéPlus MDD enseigne · Prix Malin premier prix · Terre d’Origine premium · Velika MDD propre',
     },
     q16: { kind: 'number', points: 1, comp: 'ARG', notion: 'marque', core: true, answer: -25, tol: 0.15, signHalf: true, expected: '(2,70 − 3,60) ÷ 3,60 × 100 = − 25 %' },
     q17: {
@@ -139,73 +159,55 @@ const CARACTERISER: EvalKey = {
         { label: 's’adresse au client', re: /\bvous\b|\bvotre\b/i, pts: 0.5 },
       ],
     },
-    // ---------------- Partie 7 · (bonus, invisible pour l'élève)
-    b1: { kind: 'choice', points: 1, comp: 'MES', notion: 'taux', core: false, answer: 'a', options: 4, expected: 'Soustraction inversée : (92 − 80) ÷ 80 × 100 = + 15 %' },
+    q1c: { kind: 'choice', points: 1, comp: 'VAL', notion: 'banal', core: true, answer: 'a', options: 4, expected: 'Espace conseil : achat réfléchi (bien anomal), besoin d’un vendeur' },
+    q2c: { kind: 'number', points: 1, comp: 'ARG', notion: 'durable', core: true, answer: 58.8, tol: 0.05, expected: '12 × 4,90 = 58,80 €' },
     q12b: { kind: 'number', points: 1, comp: 'VAL', notion: 'assort', core: true, answer: 24, tol: 0, expected: '4 coloris × 6 tailles = 24 références' },
-    b3: { kind: 'choice', points: 1, comp: 'VAL', notion: 'cond', core: false, answer: 'a', options: 4, expected: 'Point vert : participation financière à la collecte, pas « recyclable »' },
-    b4: {
-      kind: 'text', points: 1, comp: 'ACT', notion: 'cycle', core: false, minLength: 20,
-      expected: 'Déclin (− 25 % puis − 30 %). Actions : déstocker (promotion, soldes), réduire la place en rayon, arrêter les commandes / retirer le produit.',
+    b3: { kind: 'choice', points: 1, comp: 'VAL', notion: 'cond', core: true, answer: 'a', options: 4, expected: 'Point vert : participation financière à la collecte, pas « recyclable »' },
+    // ---------------- Étude de cas finale Altitude 23 (supplément, invisible pour l'élève)
+    f1: {
+      kind: 'grid', points: 1, comp: 'VAL', notion: 'banal', core: true,
+      answer: { r1: 'AD', r2: 'BN', r3: 'AD', r4: 'BD' },
+      expected: 'Chaussures anomal et durable · Gel banal et non durable · Tente anomal et durable · Chaussettes banal et durable',
+    },
+    f2: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: true, answer: 34.9, tol: 0.15, signHalf: true, expected: '(340 − 252) ÷ 252 × 100 ≈ + 34,9 %' },
+    f3: {
+      kind: 'grid', points: 1, comp: 'MES', notion: 'cycle', core: true,
+      answer: { r1: 'cro', r2: 'dec', r3: 'mat', r4: 'lan' },
+      expected: 'Chaussures croissance · Tente déclin · Cartouche maturité · Gourde lancement',
+    },
+    f4: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: true, answer: 44, tol: 0.15, signHalf: true, expected: '1,20 × 1,20 = 1,44 → + 44 %' },
+    f5: { kind: 'choice', points: 1, comp: 'VAL', notion: 'assort', core: true, answer: 'a', options: 4, expected: 'Étroit et profond (660 ÷ 6 = 110 références par famille)' },
+    f6: { kind: 'choice', points: 1, comp: 'ACT', notion: 'assort', core: true, answer: 'a', options: 4, expected: 'Option B : renforcer la spécialité trail, en croissance' },
+    f7: {
+      kind: 'grid', points: 1, comp: 'VAL', notion: 'cond', core: true,
+      answer: { r1: 'C', r2: 'E', r3: 'E', r4: 'P' },
+      expected: 'Étui conditionnement · Carton de 24 emballage · Palette emballage · Logo, photo, mention packaging',
+    },
+    f8: {
+      kind: 'grid', points: 1, comp: 'VAL', notion: 'marque', core: true,
+      answer: { r1: 'mn', r2: 'ens', r3: 'pp' },
+      expected: 'Nordvik marque nationale · Altitude MDD enseigne · Base Camp MDD premier prix',
+    },
+    f9: { kind: 'number', points: 1, comp: 'ARG', notion: 'marque', core: true, answer: -20.4, tol: 0.15, signHalf: true, expected: '(39 − 49) ÷ 49 × 100 ≈ − 20,4 %' },
+    f10: {
+      kind: 'text', points: 1, comp: 'ARG', notion: 'marque', core: true, minLength: 25,
+      expected: '10 € moins chère (− 20 %) pour la même fonction de filtration ; marque du magasin, garantie et conseillée par l’équipe. Formulé pour le client.',
       rubric: [
-        { label: 'phase de déclin', re: /d[ée]clin/i, pts: 0.75 },
-        { label: 'déstocker / promotion', re: /d[ée]stock|promo|solde|r[ée]duction de prix|remise|prix barr|braderie|liquid|baisser le prix/i, pts: 1 },
-        { label: 'réduire la place', re: /(r[ée]dui|dimin|lib[ée]r|enlev).{0,40}(place|espace|lin[ée]aire|rayon|stock)|moins de place/i, pts: 0.75 },
-        { label: 'arrêter / retirer', re: /(arr[êe]t|stop|ne plus|plus de|cesser).{0,25}(command|achet|vend)|retir|d[ée]r[ée]f[ée]renc|supprim/i, pts: 0.75 },
-      ],
-    },
-    // ---------------- Partie 8 · (bonus)
-    b5: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: false, answer: 8, tol: 0.15, signHalf: true, expected: '1,20 × 0,90 = 1,08 → + 8 %' },
-    b6: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: false, answer: 25, tol: 0.15, expected: '1 ÷ 0,80 = 1,25 → + 25 %' },
-    b7: {
-      kind: 'text', points: 1, comp: 'VAL', notion: 'cond', core: false, minLength: 20,
-      expected: 'Deux éléments de packaging cohérents avec « nature / écologie » : couleurs (vert…), logo, photo de nature, mention écologique, matière recyclée…',
-      rubric: [
-        { label: 'couleurs', re: /couleur|vert|bleu|marron|beige|blanc|noir|orange|jaune|rouge/i, pts: 0.75 },
-        { label: 'logo / nom', re: /logo|nom de la marque|nom altitude|typograph|police|écriture|ecriture/i, pts: 0.75 },
-        { label: 'image / illustration', re: /photo|image|dessin|illustr|montagne|nature|paysage|for[êe]t|lac|sommet/i, pts: 0.75 },
-        { label: 'message / matière', re: /slogan|phrase|message|mention|[ée]colo|recycl|plan[èe]te|sans plastique|kraft|carton|mati[èe]re|forme/i, pts: 0.75 },
-      ],
-    },
-    b8: {
-      kind: 'text', points: 1, comp: 'ACT', notion: 'cycle', core: false, minLength: 25,
-      expected: 'Trottinettes + 35 % : croissance → agrandir la place, éviter les ruptures. Skateboards − 12 % puis − 18 % : déclin → réduire la place, déstocker.',
-      rubric: [
-        { label: 'trottinettes en croissance', re: /croissance/i, pts: 0.75 },
-        { label: 'skateboards en déclin', re: /d[ée]clin/i, pts: 0.75 },
-        { label: 'agrandir pour les trottinettes', re: /agrandi|augment.{0,25}(place|espace|stock|command)|plus de (place|stock|trottinettes)|davantage|command(er|e) plus|rupture/i, pts: 0.75 },
-        { label: 'réduire / déstocker les skateboards', re: /r[ée]dui|d[ée]stock|promo|solde|moins de place|retir|diminu/i, pts: 0.75 },
-      ],
-    },
-    // ---------------- Parties 9 et 10 · (bonus)
-    b9: {
-      kind: 'grid', points: 1, comp: 'VAL', notion: 'banal', core: false,
-      answer: { r1: 'AD', r2: 'BN', r3: 'AN', r4: 'BD' },
-      expected: 'Sac de couchage anomal et durable · Lyophilisé banal et non durable · Feu d’artifice anomal et non durable · Chaussettes banal et durable',
-    },
-    b10: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: false, answer: -7.5, tol: 0.15, signHalf: true, expected: '(44 400 − 48 000) ÷ 48 000 × 100 = − 7,5 %' },
-    b11: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: false, answer: 300, tol: 0, expected: '360 ÷ 1,20 = 300 gourdes' },
-    b12: { kind: 'choice', points: 1, comp: 'ACT', notion: 'cycle', core: false, answer: 'a', options: 4, expected: 'Lancement : mettre en avant pour faire connaître' },
-    b13: { kind: 'choice', points: 1, comp: 'VAL', notion: 'assort', core: false, answer: 'a', options: 4, expected: 'Spécialiste : étroit et profond' },
-    b16: { kind: 'number', points: 1, comp: 'VAL', notion: 'assort', core: false, answer: 90, tol: 0, expected: '540 ÷ 6 = 90 références par famille' },
-    b14: {
-      kind: 'multi', points: 1, comp: 'ARG', notion: 'marque', core: false, answer: ['a', 'b'], all: ['a', 'b', 'c', 'd'],
-      expected: 'Justes : marge plus élevée ; fidélisation',
-    },
-    b15: {
-      kind: 'grid', points: 1, comp: 'VAL', notion: 'cond', core: false,
-      answer: { r1: 'rec', r2: 'pct', r3: 'tri', r4: 'nat' },
-      expected: 'Möbius recyclable · Möbius % matière recyclée · Triman + Info-tri où trier · Tidy Man ne pas jeter dans la nature',
-    },
-    b17: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: false, answer: 21, tol: 0.15, signHalf: true, expected: '1,10 × 1,10 = 1,21 → + 21 %' },
-    b18: {
-      kind: 'text', points: 1, comp: 'ARG', notion: 'banal', core: false, minLength: 25,
-      expected: 'Bien anomal : rassurer par au moins deux arguments ou services (garantie, essai / montage en magasin, conseil, qualité : imperméable, légère…, paiement en plusieurs fois, échange / retour).',
-      rubric: [
-        { label: 'garantie / retour', re: /garanti|SAV|service apr[èe]s|[ée]chang|retour|rembours|satisfait/i, pts: 1 },
-        { label: 'essai / démonstration', re: /essa[iy]|test|montage|monter|d[ée]monstr|voir (la|en)|exposition|expos[ée]e/i, pts: 1 },
-        { label: 'qualité du produit', re: /qualit|imperm[ée]able|l[ée]g[èe]re|solide|r[ée]sistant|robuste|durable|longtemps|ann[ée]es|confort/i, pts: 1 },
-        { label: 'facilité de paiement / conseil', re: /plusieurs fois|[ée]chelonn|paiement|cr[ée]dit|conseil|accompagn/i, pts: 0.5 },
+        { label: 'avantage prix', re: /moins ch[èe]re|[ée]conomi|10 ?(€|euros)|20 ?%|prix/i, pts: 1.5 },
+        { label: 'même fonction / qualité', re: /m[êe]me|qualit|filtr|[ée]quivalent|aussi (bien|bonne|efficace)|pareil/i, pts: 1 },
+        { label: 'marque du magasin / garantie', re: /garanti|notre marque|marque du magasin|exclusi|seulement (ici|chez)|confiance|nous/i, pts: 0.5 },
         { label: 's’adresse au client', re: /\bvous\b|\bvotre\b/i, pts: 0.5 },
+      ],
+    },
+    f11: {
+      kind: 'text', points: 1, comp: 'ACT', notion: 'cycle', core: true, minLength: 30,
+      expected: 'Chaussures de trail : croissance (+ 40 % puis + 34,9 %) → agrandir la place, éviter les ruptures. Tente : déclin (− 10 % puis − 24,1 %) → réduire la place, déstocker.',
+      rubric: [
+        { label: 'chaussures en croissance', re: /croissance/i, pts: 0.75 },
+        { label: 'tente en déclin', re: /d[ée]clin/i, pts: 0.75 },
+        { label: 'agrandir / commander plus', re: /agrandi|augment.{0,25}(place|espace|stock|command)|plus de (place|stock)|davantage|command(er|e) plus|rupture/i, pts: 0.5 },
+        { label: 'réduire / déstocker', re: /r[ée]dui|d[ée]stock|promo|solde|moins de place|retir|diminu/i, pts: 0.5 },
+        { label: 'chiffres à l’appui', re: /\d+ ?%|34|24|40|\d{2,3} (à|->|→) ?\d/i, pts: 0.5 },
       ],
     },
   },
@@ -230,6 +232,8 @@ export interface ItemResult {
   /** Question à relire par le professeur (réponse rédigée notée automatiquement). */
   review: boolean;
   overridden: boolean;
+  /** L'élève a quitté la page pendant cette question : 0 point (sauf décision du professeur). */
+  penalized: boolean;
   /** Critères repérés dans une réponse rédigée. */
   matched?: string[];
 }
@@ -256,6 +260,9 @@ export interface Grade {
   comps: Record<CompId, { level: number; ratio: number }>;
   notions: Record<string, NotionStatus>;
   toReview: number;
+  /** Points obtenus par groupe (mini-études de cas sur 1, étude de cas finale sur 13). */
+  groups: Record<string, { earned: number; max: number }>;
+  penalized: number;
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -326,12 +333,13 @@ function scoreItem(k: KeyItem, a: unknown): { ratio: number; matched?: string[] 
 }
 
 /**
- * Note sur 20 = 20 × réussite sur les questions de base (chacune vaut 1) + jusqu'à 3 points de bonus
- * (questions supplémentaires réussies). 20/20 seulement si toutes les questions de base sont justes (sinon 19,5 au plus).
+ * Note sur 20 : chaque mini-étude de cas sur 1 point (7 points), l'étude de cas finale sur 13 points.
+ * Dans chaque groupe, toutes les questions pèsent autant ; une question non traitée ou passée hors de la page vaut 0.
  * plafonnée à 20.
  */
-export function gradeSubmission(key: EvalKey, answers: Answers, overrides: Record<string, unknown> = {}): Grade {
+export function gradeSubmission(key: EvalKey, answers: Answers, overrides: Record<string, unknown> = {}, penalizedIds: string[] = []): Grade {
   const items: Record<string, ItemResult> = {};
+  const penalties = new Set(penalizedIds);
   let coreMax = 0, coreEarned = 0, coreAttemptedMax = 0, bonusMax = 0, bonusEarned = 0, bonusAttempted = 0;
   let attemptedMax = 0, attemptedEarned = 0, toReview = 0;
 
@@ -341,10 +349,11 @@ export function gradeSubmission(key: EvalKey, answers: Answers, overrides: Recor
     const { ratio, matched } = attempted ? scoreItem(k, a) : { ratio: 0, matched: undefined };
     const ov = overrides[id];
     const overridden = typeof ov === 'number' && Number.isFinite(ov);
-    const earned = overridden ? Math.max(0, Math.min(k.points, ov as number)) : round2(ratio * k.points);
-    const review = k.kind === 'text' && attempted && !overridden;
+    const penalized = penalties.has(id);
+    const earned = overridden ? Math.max(0, Math.min(k.points, ov as number)) : penalized ? 0 : round2(ratio * k.points);
+    const review = k.kind === 'text' && attempted && !overridden && !penalized;
     if (review) toReview++;
-    items[id] = { earned, max: k.points, attempted, core: k.core, comp: k.comp, notion: k.notion, expected: k.expected, review, overridden, matched };
+    items[id] = { earned, max: k.points, attempted, core: k.core, comp: k.comp, notion: k.notion, expected: k.expected, review, overridden, penalized, matched };
 
     if (k.core) {
       coreMax += k.points;
@@ -364,11 +373,18 @@ export function gradeSubmission(key: EvalKey, answers: Answers, overrides: Recor
   const mastery = coreMax ? coreEarned / coreMax : 0;
   const coverage = coreMax ? coreAttemptedMax / coreMax : 0;
   const precision = attemptedMax ? attemptedEarned / attemptedMax : 0;
-  // Questions de base : 20 × réussite (10 justes sur 19 ≈ 10,5). Bonus : jusqu'à 3 points en plus,
-  // proportionnels aux questions bonus réussies. Seule une partie de base entièrement juste donne 20/20.
-  const bonusPoints = bonusMax ? (3 * bonusEarned) / bonusMax : 0;
-  const ceiling = coreMax && coreEarned >= coreMax - 1e-9 ? 20 : 19.5;
-  const noteExact = coreMax ? Math.min(ceiling, (20 * coreEarned) / coreMax + bonusPoints) : 0;
+  // Barème : chaque mini-étude de cas sur 1 point, l'étude de cas finale sur 13 (total 20).
+  const groups: Record<string, { earned: number; max: number }> = {};
+  let noteExact = 0;
+  for (const g of key.groups) {
+    const its = g.items.map((id) => items[id]).filter(Boolean);
+    const max = its.reduce((s, it) => s + it.max, 0);
+    const got = its.reduce((s, it) => s + it.earned, 0);
+    const earnedPts = max ? (g.points * got) / max : 0;
+    groups[g.id] = { earned: round2(earnedPts), max: g.points };
+    noteExact += earnedPts;
+  }
+  noteExact = Math.min(20, noteExact);
 
   // Notions : deux questions de forme différente vérifient chaque notion.
   const notions: Record<string, NotionStatus> = {};
@@ -400,6 +416,8 @@ export function gradeSubmission(key: EvalKey, answers: Answers, overrides: Recor
     noteExact: round2(noteExact),
     note: Math.round(noteExact * 2) / 2,
     comps, notions, toReview,
+    groups,
+    penalized: penalties.size,
   };
 }
 
@@ -457,12 +475,18 @@ function cleanAnswers(key: EvalKey, raw: unknown): Answers {
   return out;
 }
 
-function cleanMeta(raw: unknown): Record<string, unknown> {
-  if (!raw || typeof raw !== 'object') return {};
-  const m = raw as Record<string, unknown>;
+function cleanMeta(key: EvalKey, raw: unknown, previous: Record<string, unknown> = {}): Record<string, unknown> {
+  const m = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : undefined);
-  return { activeSeconds: num(m.activeSeconds), leaves: num(m.leaves), lastPart: num(m.lastPart), seed: num(m.seed) };
+  // Questions pendant lesquelles l'élève a quitté la page : on ne peut qu'en ajouter, jamais en retirer.
+  const prev = Array.isArray(previous.penalized) ? (previous.penalized as unknown[]) : [];
+  const next = Array.isArray(m.penalized) ? (m.penalized as unknown[]) : [];
+  const penalized = [...new Set([...prev, ...next])].filter((id): id is string => typeof id === 'string' && id in key.items);
+  return { activeSeconds: num(m.activeSeconds), leaves: num(m.leaves), lastPart: num(m.lastPart), seed: num(m.seed), penalized };
 }
+
+export const penalizedOf = (meta: Record<string, unknown> | null | undefined) =>
+  Array.isArray(meta?.penalized) ? (meta!.penalized as unknown[]).filter((x): x is string => typeof x === 'string') : [];
 
 export interface Outcome {
   status: number;
@@ -484,9 +508,9 @@ export async function processAction(repo: EvalRepo, body: Record<string, unknown
     if (!lastName || !firstName) return { status: 400, body: { error: 'Indique ton NOM et ton prénom.' } };
     const now = new Date().toISOString();
     const answers = cleanAnswers(key, body.answers);
-    const meta = cleanMeta(body.meta);
     const submit = body.submit === true;
     const existing = await repo.get(id);
+    const meta = cleanMeta(key, body.meta, existing?.meta ?? {});
     if (existing && existing.eval_id !== evalId) return { status: 400, body: { error: 'Copie non identifiée.' } };
     if (existing?.status === 'submitted') return { status: 409, body: { error: 'Cette copie a déjà été rendue.', submitted: true } };
     const patch = {
@@ -508,8 +532,40 @@ export async function processAction(repo: EvalRepo, body: Record<string, unknown
     const key = EVAL_KEYS[evalId];
     if (!key) return { status: 400, body: { error: 'Évaluation inconnue.' } };
     const rows = await repo.list(evalId);
-    const submissions = rows.map((r) => ({ ...r, grade: gradeSubmission(key, r.answers ?? {}, r.overrides ?? {}) }));
-    return { status: 200, body: { submissions, competences: COMPETENCES, notions: key.notions } };
+    const submissions = rows.map((r) => ({ ...r, grade: gradeSubmission(key, r.answers ?? {}, r.overrides ?? {}, penalizedOf(r.meta)) }));
+    return { status: 200, body: { submissions, competences: COMPETENCES, notions: key.notions, groups: key.groups.map(({ id, label, points, items }) => ({ id, label, points, items })) } };
+  }
+
+  if (action === 'importPoints') {
+    // Correction faite hors de Rayon (par exemple par Claude) : { points: [{ copyId, itemId, points }] }.
+    const key = EVAL_KEYS[evalId];
+    if (!key) return { status: 400, body: { error: 'Évaluation inconnue.' } };
+    const list = Array.isArray(body.points) ? (body.points as Record<string, unknown>[]) : [];
+    if (!list.length || list.length > 2000) return { status: 400, body: { error: 'Aucun point à importer.' } };
+    const byCopy = new Map<string, Record<string, number>>();
+    const rejected: string[] = [];
+    for (const p of list) {
+      const copyId = typeof p.copyId === 'string' ? p.copyId : '';
+      const itemId = typeof p.itemId === 'string' ? p.itemId : '';
+      const pts = typeof p.points === 'number' ? p.points : NaN;
+      const k = key.items[itemId];
+      if (!UUID_RE.test(copyId) || !k || !(pts >= 0 && pts <= k.points)) {
+        rejected.push(`${copyId || '?'} / ${itemId || '?'}`);
+        continue;
+      }
+      byCopy.set(copyId, { ...(byCopy.get(copyId) ?? {}), [itemId]: Math.round(pts * 100) / 100 });
+    }
+    let applied = 0;
+    for (const [copyId, pts] of byCopy) {
+      const row = await repo.get(copyId);
+      if (!row || row.eval_id !== evalId) {
+        rejected.push(`${copyId} (copie introuvable)`);
+        continue;
+      }
+      await repo.update(copyId, { overrides: { ...(row.overrides ?? {}), ...pts } });
+      applied += Object.keys(pts).length;
+    }
+    return { status: 200, body: { ok: true, applied, rejected } };
   }
 
   const id = typeof body.id === 'string' ? body.id : '';
