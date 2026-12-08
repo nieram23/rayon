@@ -114,8 +114,8 @@ describe('ordre des questions', () => {
     for (const seed of [1, 42, 123456789]) {
       const seq = buildSequence(def, seed).map((q) => q.item.id);
       expect([...seq].sort()).toEqual(ids);
-      // L'étude de cas finale (onze dernières questions) vient après les sept mini-études de cas.
-      expect(seq.slice(-11)).toEqual(key.groups.find((g) => g.id === 'final')!.items);
+      // L'étude de cas finale (douze dernières questions) vient après les sept mini-études de cas.
+      expect(seq.slice(-12)).toEqual(key.groups.find((g) => g.id === 'final')!.items);
     }
   });
 
@@ -147,19 +147,19 @@ describe('correction', () => {
   });
 
   it('un taux juste mais de mauvais signe vaut la moitié des points', () => {
-    const g = gradeSubmission(key, { q6: '20' });
+    const g = gradeSubmission(key, { q6: '47,5' });
     expect(g.items.q6.earned).toBe(0.5);
   });
 
   it('cocher au hasard dans une question à choix multiples ne rapporte rien en moyenne', () => {
-    expect(gradeSubmission(key, { q4: ['a', 'b'] }).items.q4.earned).toBe(0);
-    expect(gradeSubmission(key, { q4: ['a', 'b', 'c', 'd'] }).items.q4.earned).toBe(0);
+    expect(gradeSubmission(key, { q14: ['a', 'c'] }).items.q14.earned).toBe(0);
+    expect(gradeSubmission(key, { q14: ['a', 'b', 'c', 'd'] }).items.q14.earned).toBe(0);
   });
 
   it('le professeur peut fixer les points d’une réponse rédigée', () => {
-    const g = gradeSubmission(key, { q17: 'Il est moins cher et de même qualité.' }, { q17: 1 });
-    expect(g.items.q17.earned).toBe(1);
-    expect(g.items.q17.overridden).toBe(true);
+    const g = gradeSubmission(key, { q16: '70' }, { q16: 1 });
+    expect(g.items.q16.earned).toBe(1);
+    expect(g.items.q16.overridden).toBe(true);
   });
 
   /** Profils d'élèves : la note doit rester juste entre « lent appliqué » et « rapide négligé ». */
@@ -206,12 +206,12 @@ describe('correction', () => {
   it('quitter la page pendant une question la met à 0, sauf décision du professeur', () => {
     const answers = fill(group('c1'));
     expect(gradeSubmission(key, answers).groups.c1.earned).toBe(1);
-    const g = gradeSubmission(key, answers, {}, ['q3']);
-    expect(g.items.q3.earned).toBe(0);
-    expect(g.items.q3.penalized).toBe(true);
+    const g = gradeSubmission(key, answers, {}, ['q1b']);
+    expect(g.items.q1b.earned).toBe(0);
+    expect(g.items.q1b.penalized).toBe(true);
     expect(g.groups.c1.earned).toBeCloseTo(2 / 3, 2);
     expect(g.penalized).toBe(1);
-    expect(gradeSubmission(key, answers, { q3: 1 }, ['q3']).items.q3.earned).toBe(1);
+    expect(gradeSubmission(key, answers, { q1b: 1 }, ['q1b']).items.q1b.earned).toBe(1);
   });
 
   it('répondre entièrement au hasard donne une note faible', () => {
@@ -276,12 +276,12 @@ describe('serveur des évaluations', () => {
 
   it('importe les points d’une correction faite hors de Rayon', async () => {
     const repo = memoryRepo();
-    await processAction(repo, { action: 'save', evalId: def.id, id: ID, lastName: 'A', firstName: 'B', answers: { q17: 'bof' }, submit: true }, no);
-    const body = { action: 'importPoints', evalId: def.id, points: [{ copyId: ID, itemId: 'q17', points: 0.75 }, { copyId: ID, itemId: 'zz', points: 1 }] };
+    await processAction(repo, { action: 'save', evalId: def.id, id: ID, lastName: 'A', firstName: 'B', answers: { q16: '50' }, submit: true }, no);
+    const body = { action: 'importPoints', evalId: def.id, points: [{ copyId: ID, itemId: 'q16', points: 0.75 }, { copyId: ID, itemId: 'zz', points: 1 }] };
     expect((await processAction(repo, body, no)).status).toBe(403);
     const out = await processAction(repo, body, yes);
     expect(out.body).toMatchObject({ applied: 1 });
-    expect(repo.rows.get(ID)!.overrides).toEqual({ q17: 0.75 });
+    expect(repo.rows.get(ID)!.overrides).toEqual({ q16: 0.75 });
   });
 
   it('refuse une évaluation inconnue, une copie sans nom ou sans identifiant valide', async () => {
@@ -293,13 +293,13 @@ describe('serveur des évaluations', () => {
 
   it('résultats, points fixés, réouverture et suppression : professeur uniquement', async () => {
     const repo = memoryRepo();
-    await processAction(repo, { action: 'save', evalId: def.id, id: ID, lastName: 'A', firstName: 'B', answers: { q17: 'moins cher' }, submit: true }, no);
+    await processAction(repo, { action: 'save', evalId: def.id, id: ID, lastName: 'A', firstName: 'B', answers: { q16: '68' }, submit: true }, no);
     expect((await processAction(repo, { action: 'list', evalId: def.id }, no)).status).toBe(403);
     const list = await processAction(repo, { action: 'list', evalId: def.id }, yes);
     expect((list.body as { submissions: unknown[] }).submissions).toHaveLength(1);
-    expect((await processAction(repo, { action: 'override', id: ID, itemId: 'q17', points: 2 }, yes)).status).toBe(400);
-    expect((await processAction(repo, { action: 'override', id: ID, itemId: 'q17', points: 0.5 }, yes)).status).toBe(200);
-    expect(repo.rows.get(ID)!.overrides).toEqual({ q17: 0.5 });
+    expect((await processAction(repo, { action: 'override', id: ID, itemId: 'q16', points: 2 }, yes)).status).toBe(400);
+    expect((await processAction(repo, { action: 'override', id: ID, itemId: 'q16', points: 0.5 }, yes)).status).toBe(200);
+    expect(repo.rows.get(ID)!.overrides).toEqual({ q16: 0.5 });
     await processAction(repo, { action: 'reopen', id: ID }, yes);
     expect(repo.rows.get(ID)!.status).toBe('draft');
     await processAction(repo, { action: 'delete', id: ID }, yes);

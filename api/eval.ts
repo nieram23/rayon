@@ -85,131 +85,107 @@ const CARACTERISER: EvalKey = {
     marque: 'Marques',
   },
   groups: [
-    { id: 'c1', label: 'Biens banals et biens anomaux', points: 1, items: ['q1', 'q3', 'q1c'] },
-    { id: 'c2', label: 'Biens durables et biens non durables', points: 1, items: ['q2', 'q4', 'q2c'] },
-    { id: 'c3', label: 'Calculer les taux d’évolution', points: 1, items: ['q5', 'q6', 'q6b', 'q7'] },
+    { id: 'c1', label: 'Biens banals et biens anomaux', points: 1, items: ['q1', 'q1b', 'q1c'] },
+    { id: 'c2', label: 'Biens durables et biens non durables', points: 1, items: ['q2', 'q2b', 'q2c'] },
+    { id: 'c3', label: 'Calculer les taux d’évolution', points: 1, items: ['q5', 'q6', 'q6b'] },
     { id: 'c4', label: 'Le cycle de vie d’un produit', points: 1, items: ['q8', 'q9', 'q10'] },
-    { id: 'c5', label: 'Caractériser l’assortiment', points: 1, items: ['q11', 'q12b', 'q12'] },
-    { id: 'c6', label: 'Conditionnement et emballage', points: 1, items: ['q13', 'q14', 'b3'] },
-    { id: 'c7', label: 'Identifier les marques', points: 1, items: ['q15', 'q16', 'q17'] },
-    { id: 'final', label: 'Étude de cas finale · Altitude 23', points: 13, items: ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11'] },
+    { id: 'c5', label: 'Caractériser l’assortiment', points: 1, items: ['q11', 'q11c', 'q12'] },
+    { id: 'c6', label: 'Conditionnement et emballage', points: 1, items: ['q13', 'q14', 'q14b'] },
+    { id: 'c7', label: 'Identifier les marques', points: 1, items: ['q15', 'q16', 'q16c'] },
+    { id: 'final', label: 'Étude de cas finale · Cimes & Sentiers', points: 13, items: ['f1', 'f3', 'f4', 'f13', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11', 'f12'] },
   ],
   items: {
-    // ---------------- Partie 1 · produits
+    // ---------------- 1 · Maison & Techno
     q1: {
       kind: 'grid', points: 1, comp: 'VAL', notion: 'banal', core: true,
-      answer: { r1: 'B', r2: 'A', r3: 'B', r4: 'A', r5: 'B', r6: 'A' },
-      expected: 'Gourde B · VTT électrique A · Barre B · Montre GPS A · Chaussettes B · Kayak A',
+      answer: { r1: 'B', r2: 'A', r3: 'A', r4: 'B', r5: 'B', r6: 'A', r7: 'B', r8: 'A' },
+      expected: 'Banals : câble HDMI, sacs d’aspirateur, ampoule, piles · Anomaux : machine à pain, lave-vaisselle, barre de son, aspirateur',
     },
+    q1b: { kind: 'choice', points: 1, comp: 'ARG', notion: 'banal', core: true, answer: 'a', options: 4, expected: 'Achat rare et cher : comparaison, besoin d’un vendeur' },
+    q1c: { kind: 'choice', points: 1, comp: 'ARG', notion: 'banal', core: true, answer: 'a', options: 4, expected: 'Oui : achat rare et réfléchi, malgré un prix plus bas' },
+    // ---------------- 2 · Rando Shop
     q2: {
       kind: 'grid', points: 1, comp: 'VAL', notion: 'durable', core: true,
-      answer: { r1: 'ND', r2: 'D', r3: 'ND', r4: 'D', r5: 'ND', r6: 'D' },
-      expected: 'Cartouche ND · Tente D · Crème solaire ND · Bâtons D · Gel ND · Réchaud D',
+      answer: { r1: 'ND', r2: 'ND', r3: 'D', r4: 'D', r5: 'ND', r6: 'ND', r7: 'D', r8: 'D' },
+      expected: 'Non durables : lyophilisé, cartouche, barre, pansements · Durables : tente, sac de couchage, bâtons, réchaud',
     },
-    q3: { kind: 'choice', points: 1, comp: 'ARG', notion: 'banal', core: true, answer: 'a', options: 4, expected: 'Bien banal : achat fréquent, par habitude' },
-    q4: {
-      kind: 'multi', points: 1, comp: 'ARG', notion: 'durable', core: true, answer: ['a', 'c'], all: ['a', 'b', 'c', 'd'],
-      expected: 'Justes : t-shirt durable et banal ; champagne de mariage non durable et anomal',
+    q2b: {
+      kind: 'multi', points: 1, comp: 'VAL', notion: 'durable', core: true, answer: ['a', 'b', 'd', 'f'], all: ['a', 'b', 'c', 'd', 'e', 'f'],
+      expected: 'Consommables : repas lyophilisé, cartouche de gaz, barre énergétique, pansements',
     },
-    // ---------------- Partie 2 · taux
-    q5: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: true, answer: 25, tol: 0.15, signHalf: true, expected: '(300 − 240) ÷ 240 × 100 = + 25 %' },
-    q6: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: true, answer: -20, tol: 0.15, signHalf: true, expected: '(120 − 150) ÷ 150 × 100 = − 20 %' },
-    q6b: { kind: 'choice', points: 1, comp: 'MES', notion: 'taux', core: true, answer: 'a', options: 4, expected: '(40 − 50) ÷ 50 × 100 = − 20 %' },
-    q7: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: true, answer: 54600, tol: 1, expected: '52 000 × 1,05 = 54 600 €' },
-    // ---------------- Partie 3 · cycle de vie
+    q2c: { kind: 'number', points: 1, comp: 'ARG', notion: 'durable', core: true, answer: 62.4, tol: 0.05, expected: '12 × 5,20 = 62,40 €' },
+    // ---------------- 3 · Multimédia Plus
+    q5: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: true, answer: 10, tol: 0.15, signHalf: true, expected: '(660 − 600) ÷ 600 × 100 = + 10 %' },
+    q6: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: true, answer: -47.5, tol: 0.15, signHalf: true, expected: '(105 − 200) ÷ 200 × 100 = − 47,5 %' },
+    q6b: { kind: 'choice', points: 1, comp: 'MES', notion: 'taux', core: true, answer: 'a', options: 4, expected: 'Les ventes augmentent toujours, mais moins vite (+ 20 % puis + 10 %)' },
+    // ---------------- 4 · Raquettes & Co
     q8: {
       kind: 'grid', points: 1, comp: 'MES', notion: 'cycle', core: true,
-      answer: { r1: 'cro', r2: 'mat', r3: 'dec', r4: 'lan' },
-      expected: 'Padel croissance · Basket maturité · MP3 déclin · Lunettes connectées lancement',
+      answer: { r1: 'cro', r2: 'mat', r3: 'dec', r4: 'lan', r5: 'cro', r6: 'dec' },
+      expected: 'Padel croissance · Badminton maturité · Rollers déclin · Pickleball lancement · Corde lestée croissance · Step déclin',
     },
     q9: {
       kind: 'grid', points: 1, comp: 'ACT', notion: 'cycle', core: true,
-      answer: { r1: 'agr', r2: 'main', r3: 'red', r4: 'avant' },
-      expected: 'Padel agrandir · Basket maintenir · MP3 réduire et déstocker · Lunettes mettre en avant',
+      answer: { r1: 'agr', r2: 'main', r3: 'red', r4: 'avant', r5: 'agr', r6: 'red' },
+      expected: 'Padel agrandir · Badminton maintenir · Rollers réduire · Pickleball mettre en avant · Corde agrandir · Step réduire',
     },
-    q10: { kind: 'choice', points: 1, comp: 'MES', notion: 'cycle', core: true, answer: 'a', options: 4, expected: 'Le produit entre en maturité' },
-    // ---------------- Partie 4 · assortiment
-    q11: { kind: 'grid', points: 1, comp: 'VAL', notion: 'assort', core: true, answer: { r1: 'ep', r2: 'lpp' }, expected: 'Glisse Spot étroit et profond · Supérette large et peu profond' },
-    q12: {
-      kind: 'grid', points: 1, comp: 'ACT', notion: 'assort', core: true,
-      answer: { r1: 'pl', r2: 'pp', r3: 'ml', r4: 'mp' },
-      expected: 'Skateboard plus large · Coloris plus profond · Accessoires moins large · Marques moins profond',
-    },
-    // ---------------- Partie 5 · conditionnement
+    q10: { kind: 'choice', points: 1, comp: 'MES', notion: 'cycle', core: true, answer: 'a', options: 4, expected: 'Vendue depuis cette année seulement : lancement' },
+    // ---------------- 5 · Brico Centre
+    q11: { kind: 'number', points: 1, comp: 'VAL', notion: 'assort', core: true, answer: 40, tol: 0.05, expected: '280 ÷ 7 = 40 références' },
+    q11c: { kind: 'number', points: 1, comp: 'VAL', notion: 'assort', core: true, answer: 90, tol: 0.05, expected: '(280 + 7 × 50) ÷ 7 = 630 ÷ 7 = 90 références' },
+    q12: { kind: 'choice', points: 1, comp: 'ACT', notion: 'assort', core: true, answer: 'a', options: 4, expected: 'Option 2 : assortiment plus profond (58 % des clients)' },
+    // ---------------- 6 · Le Panier Fermier
     q13: {
       kind: 'grid', points: 1, comp: 'VAL', notion: 'cond', core: true,
-      answer: { r1: 'C', r2: 'E', r3: 'P', r4: 'E', r5: 'C', r6: 'P' },
-      expected: 'Pot de miel C · Carton de 12 E · Étiquette et couleurs P · Film du lot E · Bouteille C · Forme du flacon P',
+      answer: { r1: 'C', r2: 'E', r3: 'E', r4: 'P', r5: 'C', r6: 'E', r7: 'C' },
+      expected: 'Pot C · Étui E · Carton de 12 E · Dessins et couleurs P · Bouteille C · Film du lot E · Papier de soie C',
     },
-    q14: { kind: 'choice', points: 1, comp: 'VAL', notion: 'cond', core: true, answer: 'a', options: 4, expected: "L'étui en carton (la gourde est le produit)" },
-    // ---------------- Partie 6 · marques
+    q14: {
+      kind: 'multi', points: 1, comp: 'ACT', notion: 'cond', core: true, answer: ['a', 'b'], all: ['a', 'b', 'c', 'd'],
+      expected: 'Supprimables : étui carton du miel, film du lot de jus (emballages) · Indispensables : pot, opercule (conditionnements)',
+    },
+    q14b: { kind: 'number', points: 1, comp: 'MES', notion: 'cond', core: true, answer: 90, tol: 0.05, expected: '150 × (1 − 0,40) = 90 cartons' },
+    // ---------------- 7 · Le Bon Panier
     q15: {
       kind: 'grid', points: 1, comp: 'VAL', notion: 'marque', core: true,
-      answer: { r1: 'mn', r2: 'ens', r3: 'pp', r4: 'prem', r5: 'propre' },
-      expected: 'Café Maestro MN · MarchéPlus MDD enseigne · Prix Malin premier prix · Terre d’Origine premium · Velika MDD propre',
+      answer: { r1: 'mn', r2: 'ens', r3: 'pp', r4: 'prem', r5: 'mn' },
+      expected: 'Pastarina MN · Le Bon Panier MDD enseigne · Petit Budget premier prix · Sélection premium · Don Carlo MN',
     },
-    q16: { kind: 'number', points: 1, comp: 'ARG', notion: 'marque', core: true, answer: -25, tol: 0.15, signHalf: true, expected: '(2,70 − 3,60) ÷ 3,60 × 100 = − 25 %' },
-    q17: {
-      kind: 'text', points: 1, comp: 'ARG', notion: 'marque', core: true, minLength: 25,
-      expected: 'Prix plus bas (0,90 € ou 25 % d’économie) ; qualité équivalente (souvent même type de fabricant) ; marque garantie par le magasin. Formulé pour le client.',
-      rubric: [
-        { label: 'avantage prix / économie', re: /moins cher|économi|economi|prix (plus |moins )?bas|0[,.]9|90 ?(c|centimes)|25 ?%|petit prix|budget/i, pts: 1.5 },
-        { label: 'qualité équivalente', re: /qualit|équivalent|equivalent|aussi bon|même (usine|fabricant|produit)|fabriqu|pareil|identique/i, pts: 1 },
-        { label: 'garantie / confiance enseigne', re: /garanti|confiance|satisfait|rembours|notre marque|marque (du|de notre|de l['’]) ?(magasin|enseigne)|seulement (ici|chez)|exclusi/i, pts: 0.5 },
-        { label: 's’adresse au client', re: /\bvous\b|\bvotre\b/i, pts: 0.5 },
-      ],
-    },
-    q1c: { kind: 'choice', points: 1, comp: 'VAL', notion: 'banal', core: true, answer: 'a', options: 4, expected: 'Espace conseil : achat réfléchi (bien anomal), besoin d’un vendeur' },
-    q2c: { kind: 'number', points: 1, comp: 'ARG', notion: 'durable', core: true, answer: 58.8, tol: 0.05, expected: '12 × 4,90 = 58,80 €' },
-    q12b: { kind: 'number', points: 1, comp: 'VAL', notion: 'assort', core: true, answer: 24, tol: 0, expected: '4 coloris × 6 tailles = 24 références' },
-    b3: { kind: 'choice', points: 1, comp: 'VAL', notion: 'cond', core: true, answer: 'a', options: 4, expected: 'Point vert : participation financière à la collecte, pas « recyclable »' },
-    // ---------------- Étude de cas finale Altitude 23 (supplément, invisible pour l'élève)
+    q16: { kind: 'number', points: 1, comp: 'MES', notion: 'marque', core: true, answer: 68.6, tol: 0.15, expected: '(400 + 240 + 80) ÷ 1 050 × 100 ≈ 68,6 %' },
+    q16c: { kind: 'number', points: 1, comp: 'ARG', notion: 'marque', core: true, answer: -56.4, tol: 0.15, signHalf: true, expected: '(0,85 − 1,95) ÷ 1,95 × 100 ≈ − 56,4 %' },
+    // ---------------- Étude de cas finale · Cimes & Sentiers (/13)
     f1: {
       kind: 'grid', points: 1, comp: 'VAL', notion: 'banal', core: true,
-      answer: { r1: 'AD', r2: 'BN', r3: 'AD', r4: 'BD' },
-      expected: 'Chaussures anomal et durable · Gel banal et non durable · Tente anomal et durable · Chaussettes banal et durable',
+      answer: { r1: 'AD', r2: 'BN', r3: 'AD', r4: 'BN', r5: 'AD', r6: 'BD', r7: 'BN' },
+      expected: 'Chaussures, tente, montre : anomal et durable · Gel, cartouche, crème : banal et non durable · Chaussettes : banal et durable',
     },
-    f2: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: true, answer: 34.9, tol: 0.15, signHalf: true, expected: '(340 − 252) ÷ 252 × 100 ≈ + 34,9 %' },
-    f3: {
+    f3: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: true, answer: 35, tol: 0.15, signHalf: true, expected: '(351 − 260) ÷ 260 × 100 = + 35 %' },
+    f4: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: true, answer: -30, tol: 0.15, signHalf: true, expected: '(49 − 70) ÷ 70 × 100 = − 30 %' },
+    f13: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: true, answer: 26.5, tol: 0.15, signHalf: true, expected: '1,15 × 1,10 = 1,265 → + 26,5 %' },
+    f5: {
       kind: 'grid', points: 1, comp: 'MES', notion: 'cycle', core: true,
-      answer: { r1: 'cro', r2: 'dec', r3: 'mat', r4: 'lan' },
-      expected: 'Chaussures croissance · Tente déclin · Cartouche maturité · Gourde lancement',
+      answer: { r1: 'cro', r2: 'cro', r3: 'dec', r4: 'mat', r5: 'cro', r6: 'mat', r7: 'cro', r8: 'lan' },
+      expected: 'Croissance : chaussures, gel, montre, crème · Déclin : tente · Maturité : cartouche, chaussettes · Lancement : gourde',
     },
-    f4: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: true, answer: 44, tol: 0.15, signHalf: true, expected: '1,20 × 1,20 = 1,44 → + 44 %' },
-    f5: { kind: 'choice', points: 1, comp: 'VAL', notion: 'assort', core: true, answer: 'a', options: 4, expected: 'Étroit et profond (660 ÷ 6 = 110 références par famille)' },
-    f6: { kind: 'choice', points: 1, comp: 'ACT', notion: 'assort', core: true, answer: 'a', options: 4, expected: 'Option B : renforcer la spécialité trail, en croissance' },
-    f7: {
+    f6: {
+      kind: 'grid', points: 1, comp: 'ACT', notion: 'cycle', core: true,
+      answer: { r1: 'agr', r2: 'red', r3: 'main', r4: 'avant' },
+      expected: 'Chaussures agrandir · Tente réduire et déstocker · Cartouche maintenir · Gourde mettre en avant',
+    },
+    f7: { kind: 'number', points: 1, comp: 'VAL', notion: 'assort', core: true, answer: 113.3, tol: 0.15, expected: '680 ÷ 6 ≈ 113,3 références' },
+    f8: { kind: 'choice', points: 1, comp: 'ACT', notion: 'assort', core: true, answer: 'a', options: 4, expected: 'Option B : approfondir le trail, en croissance' },
+    f9: {
       kind: 'grid', points: 1, comp: 'VAL', notion: 'cond', core: true,
-      answer: { r1: 'C', r2: 'E', r3: 'E', r4: 'P' },
-      expected: 'Étui conditionnement · Carton de 24 emballage · Palette emballage · Logo, photo, mention packaging',
+      answer: { r1: 'C', r2: 'E', r3: 'E', r4: 'P', r5: 'C' },
+      expected: 'Étui C · Carton de 24 E · Palette E · Logo, photo, mention P · Sachet zippé C',
     },
-    f8: {
-      kind: 'grid', points: 1, comp: 'VAL', notion: 'marque', core: true,
-      answer: { r1: 'mn', r2: 'ens', r3: 'pp' },
-      expected: 'Nordvik marque nationale · Altitude MDD enseigne · Base Camp MDD premier prix',
-    },
-    f9: { kind: 'number', points: 1, comp: 'ARG', notion: 'marque', core: true, answer: -20.4, tol: 0.15, signHalf: true, expected: '(39 − 49) ÷ 49 × 100 ≈ − 20,4 %' },
-    f10: {
-      kind: 'text', points: 1, comp: 'ARG', notion: 'marque', core: true, minLength: 25,
-      expected: '10 € moins chère (− 20 %) pour la même fonction de filtration ; marque du magasin, garantie et conseillée par l’équipe. Formulé pour le client.',
-      rubric: [
-        { label: 'avantage prix', re: /moins ch[èe]re|[ée]conomi|10 ?(€|euros)|20 ?%|prix/i, pts: 1.5 },
-        { label: 'même fonction / qualité', re: /m[êe]me|qualit|filtr|[ée]quivalent|aussi (bien|bonne|efficace)|pareil/i, pts: 1 },
-        { label: 'marque du magasin / garantie', re: /garanti|notre marque|marque du magasin|exclusi|seulement (ici|chez)|confiance|nous/i, pts: 0.5 },
-        { label: 's’adresse au client', re: /\bvous\b|\bvotre\b/i, pts: 0.5 },
-      ],
-    },
+    f10: { kind: 'choice', points: 1, comp: 'VAL', notion: 'cond', core: true, answer: 'a', options: 4, expected: 'Non : la gourde est le produit, l’étui est son conditionnement' },
     f11: {
-      kind: 'text', points: 1, comp: 'ACT', notion: 'cycle', core: true, minLength: 30,
-      expected: 'Chaussures de trail : croissance (+ 40 % puis + 34,9 %) → agrandir la place, éviter les ruptures. Tente : déclin (− 10 % puis − 24,1 %) → réduire la place, déstocker.',
-      rubric: [
-        { label: 'chaussures en croissance', re: /croissance/i, pts: 0.75 },
-        { label: 'tente en déclin', re: /d[ée]clin/i, pts: 0.75 },
-        { label: 'agrandir / commander plus', re: /agrandi|augment.{0,25}(place|espace|stock|command)|plus de (place|stock)|davantage|command(er|e) plus|rupture/i, pts: 0.5 },
-        { label: 'réduire / déstocker', re: /r[ée]dui|d[ée]stock|promo|solde|moins de place|retir|diminu/i, pts: 0.5 },
-        { label: 'chiffres à l’appui', re: /\d+ ?%|34|24|40|\d{2,3} (à|->|→) ?\d/i, pts: 0.5 },
-      ],
+      kind: 'grid', points: 1, comp: 'VAL', notion: 'marque', core: true,
+      answer: { r1: 'mn', r2: 'ens', r3: 'pp', r4: 'mn' },
+      expected: 'Nordvik MN · Cimes MDD enseigne · Base Camp MDD premier prix · Trailix MN',
     },
+    f12: { kind: 'number', points: 1, comp: 'ARG', notion: 'marque', core: true, answer: -25, tol: 0.15, signHalf: true, expected: '(36 − 48) ÷ 48 × 100 = − 25 %' },
   },
 };
 
