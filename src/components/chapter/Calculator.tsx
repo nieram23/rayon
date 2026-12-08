@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Calculator as CalcIcon, X } from 'lucide-react';
 import { cx } from '../../lib/theme';
 
-/** Évalue une expression arithmétique simple sans eval (+ − × ÷ parenthèses, virgule décimale). */
-export function evaluate(expr: string): number | null {
+/** Évalue une expression arithmétique simple sans eval (+ − × ÷ parenthèses, virgule décimale ; % si permis). */
+export function evaluate(expr: string, allowPercent = true): number | null {
+  if (!allowPercent && expr.includes('%')) return null;
   const src = expr.replace(/,/g, '.').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/\s/g, '');
   let i = 0;
   const peek = () => src[i];
@@ -57,16 +58,20 @@ export function evaluate(expr: string): number | null {
 }
 
 const KEYS = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', ',', '%', '+', '(', ')', 'C', '='];
+/** Sans touche % (devoirs : l'élève doit poser le calcul du pourcentage lui-même). */
+const KEYS_NO_PERCENT = ['C', '⌫', '(', ')', '7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', ',', '=', '+'];
 
-export function Calculator() {
+export function Calculator({ allowPercent = true }: { allowPercent?: boolean }) {
   const [open, setOpen] = useState(false);
   const [expr, setExpr] = useState('');
   const [hist, setHist] = useState<string[]>([]);
-  const res = evaluate(expr);
+  const res = evaluate(expr, allowPercent);
+  const keys = allowPercent ? KEYS : KEYS_NO_PERCENT;
   const fmt = (n: number) => (Math.round(n * 10000) / 10000).toString().replace('.', ',');
 
   const press = (k: string) => {
     if (k === 'C') return setExpr('');
+    if (k === '⌫') return setExpr((e) => e.slice(0, -1));
     if (k === '=') {
       if (res !== null) {
         setHist((h) => [`${expr} = ${fmt(res)}`, ...h].slice(0, 4));
@@ -96,7 +101,7 @@ export function Calculator() {
           <input
             id="calc-in"
             value={expr}
-            onChange={(e) => setExpr(e.target.value)}
+            onChange={(e) => setExpr(allowPercent ? e.target.value : e.target.value.replace(/%/g, ''))}
             onKeyDown={(e) => e.key === 'Enter' && press('=')}
             className="h-12 w-full rounded-lg border border-line-2 bg-white px-3 text-right font-display text-xl font-bold tabular-nums"
             placeholder="0"
@@ -106,12 +111,13 @@ export function Calculator() {
             {res !== null && expr ? `= ${fmt(res)}` : ''}
           </p>
           <div className="grid grid-cols-4 gap-1.5">
-            {KEYS.map((k) => (
+            {keys.map((k) => (
               <button
                 key={k}
                 type="button"
                 onClick={() => press(k)}
-                className={cx('h-11 rounded-lg font-bold', k === '=' ? 'bg-tag' : /[÷×−+%()]/.test(k) ? 'bg-ink/8' : k === 'C' ? 'bg-m1/15 text-m1' : 'bg-white border border-line')}
+                aria-label={k === '⌫' ? 'Effacer le dernier caractère' : k === 'C' ? 'Tout effacer' : undefined}
+                className={cx('h-11 rounded-lg font-bold', k === '=' ? 'bg-tag' : /[÷×−+%()]/.test(k) ? 'bg-ink/8' : k === 'C' || k === '⌫' ? 'bg-m1/15 text-m1' : 'bg-white border border-line')}
               >
                 {k}
               </button>

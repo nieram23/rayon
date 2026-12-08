@@ -391,7 +391,7 @@ function Work({ def, initial, onSubmitted }: { def: EvalDefinition; initial: Cop
         )}
       </div>
 
-      <Calculator />
+      <Calculator allowPercent={false} />
 
       {confirm && (
         <Modal onClose={() => !sending && setConfirm(false)}>
