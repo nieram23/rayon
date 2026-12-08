@@ -15,9 +15,10 @@ export const CARACTERISER_LES_PRODUITS: EvalDefinition = {
   title: 'Caractériser les produits',
   subtitle: 'Devoir en ligne · Bac Pro MCV',
   durationMinutes: 45,
+  orderBlocks: [6, 2],
   intro: [
     'Vous effectuez votre PFMP chez Cap Nature, un magasin de sport et de loisirs. Votre tutrice, Mme Leroy, vous confie plusieurs missions.',
-    'Lisez bien chaque question. Vos réponses sont enregistrées automatiquement au fur et à mesure.',
+    'Lisez bien chaque question. Les questions s’affichent une par une ; vous pouvez revenir sur une question avec les numéros en haut de l’écran. Vos réponses sont enregistrées automatiquement.',
     'La calculatrice est disponible en bas à droite de l’écran. Quand vous avez fini, cliquez sur « Terminer le devoir ».',
   ],
   parts: [
@@ -206,7 +207,7 @@ export const CARACTERISER_LES_PRODUITS: EvalDefinition = {
         {
           id: 'q12',
           kind: 'grid',
-          prompt: 'Chez Cap Nature, quel est l’effet de chaque décision sur l’assortiment ?',
+          prompt: 'Chez Cap Nature, quel est l’effet de chaque décision sur l’assortiment (sa largeur ou sa profondeur) ?',
           columns: [
             { id: 'pl', label: 'Plus large' },
             { id: 'ml', label: 'Moins large' },
@@ -296,7 +297,7 @@ export const CARACTERISER_LES_PRODUITS: EvalDefinition = {
           id: 'q17',
           kind: 'text',
           prompt:
-            'Un client hésite entre les deux cafés. Rédigez en deux ou trois phrases l’argument que vous lui donnez pour lui conseiller le café MarchéPlus.',
+            'Un client hésite entre le café Maestro (marque nationale, 3,60 €) et le café MarchéPlus (MDD, 2,70 €). Rédigez en deux ou trois phrases l’argument que vous lui donnez pour lui conseiller le café MarchéPlus.',
           lines: 4,
         },
       ],

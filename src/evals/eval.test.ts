@@ -3,6 +3,7 @@ import { readFileSync } from 'fs';
 import { EVAL_KEYS, EVAL_SQL, gradeSubmission, parseNumber, processAction, type Answers, type EvalRepo, type KeyItem, type SubmissionRow } from '../../api/eval';
 import { EVALS, evalFromPath } from '.';
 import type { EvalItem } from './types';
+import { buildSequence } from './EvalApp';
 
 const def = EVALS[0];
 const key = EVAL_KEYS[def.id];
@@ -88,6 +89,25 @@ describe('évaluation « Caractériser les produits » : contenu et corrigé', (
     expect(evalFromPath('/eval-caract%C3%A9riser-les-produits')?.id).toBe(def.id);
     expect(evalFromPath('/eval-inconnu')).toBeNull();
     expect(evalFromPath('/')).toBeUndefined();
+  });
+});
+
+describe('ordre des questions', () => {
+  it('chaque copie a toutes les questions une fois, la partie attendue avant le supplément', () => {
+    const ids = clientItems.map((c) => c.it.id).sort();
+    for (const seed of [1, 42, 123456789]) {
+      const seq = buildSequence(def, seed).map((q) => q.item.id);
+      expect([...seq].sort()).toEqual(ids);
+      const firstBonus = seq.findIndex((id) => !key.items[id].core);
+      expect(seq.slice(firstBonus).every((id) => !key.items[id].core)).toBe(true);
+    }
+  });
+
+  it('deux voisins ne voient pas les questions dans le même ordre', () => {
+    const orders = new Set(Array.from({ length: 30 }, (_, i) => buildSequence(def, i * 7919 + 3).map((q) => q.item.id).join()));
+    expect(orders.size).toBeGreaterThan(25);
+    // Même copie, même ordre (rechargement de la page).
+    expect(buildSequence(def, 99).map((q) => q.item.id)).toEqual(buildSequence(def, 99).map((q) => q.item.id));
   });
 });
 
