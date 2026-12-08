@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { ArrowLeft, ClipboardCheck, Loader2, FlaskConical, FolderKanban, KeyRound, LayoutDashboard, Lock, LogOut, School, Target, Users } from 'lucide-react';
+import { ArrowLeft, ClipboardCheck, ClipboardList, Loader2, FlaskConical, FolderKanban, KeyRound, LayoutDashboard, Lock, LogOut, School, Target, Users } from 'lucide-react';
 import { useAuth } from '../../state/AuthContext';
 import { TeacherSourceProvider, useTeacherSource } from '../../state/TeacherSource';
 import { Logo } from '../illustrations';
@@ -14,6 +14,7 @@ const NAV = [
   { to: '/enseignant/dossiers', label: 'Progression par dossier', icon: FolderKanban },
   { to: '/enseignant/competences', label: 'Suivi des compétences', icon: Target },
   { to: '/enseignant/productions', label: 'Résultats et productions', icon: ClipboardCheck },
+  { to: '/enseignant/evaluations', label: 'Évaluations', icon: ClipboardList },
 ];
 
 export function TeacherLayout() {
@@ -37,7 +38,8 @@ export function TeacherLayout() {
       </div>
     );
   }
-  const accountsPage = pathname.startsWith('/enseignant/comptes');
+  // Pages indépendantes des données des comptes élèves (aucune attente de chargement).
+  const accountsPage = pathname.startsWith('/enseignant/comptes') || pathname.startsWith('/enseignant/evaluations');
 
   return (
     <div className="min-h-dvh bg-[#eeeae0]">

@@ -39,5 +39,18 @@
   ],
   "regions": [
     "cdg1"
+  ],
+  "redirects": [
+    {
+      "source": "/eval-:slug/",
+      "destination": "/eval-:slug",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/eval-:slug",
+      "destination": "/index.html"
+    }
   ]
 }

@@ -22,6 +22,7 @@ async function start() {
       return;
     }
     if (check.label === 'staging') document.title = `[PRÉPROD] ${document.title}`;
+    if (await renderEval(check.label === 'staging' ? <StagingBanner /> : null)) return;
     const { App } = await import('./App');
     root.render(
       <StrictMode>
@@ -32,12 +33,30 @@ async function start() {
     );
     return;
   }
+  if (await renderEval(null)) return;
   const { App } = await import('./App');
   root.render(
     <StrictMode>
       <App />
     </StrictMode>,
   );
+}
+
+/**
+ * Devoirs en ligne (/eval-…) : page autonome, sans connexion ni compte élève.
+ * Renvoie true si l'adresse est celle d'un devoir.
+ */
+async function renderEval(banner: ReactNode): Promise<boolean> {
+  if (!/\/eval-/.test(location.pathname)) return false;
+  const [{ evalFromPath }, { EvalApp, EvalNotFound }] = await Promise.all([import('./evals'), import('./evals/EvalApp')]);
+  const def = evalFromPath(location.pathname);
+  root.render(
+    <StrictMode>
+      {banner}
+      {def ? <EvalApp def={def} /> : <EvalNotFound />}
+    </StrictMode>,
+  );
+  return true;
 }
 
 function StagingBanner() {

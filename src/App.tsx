@@ -19,6 +19,7 @@ import { AppProvider } from './state/AppContext';
 import { AuthProvider, useAuth } from './state/AuthContext';
 import { AuthGate } from './pages/auth/AuthGate';
 import { TeacherAccounts } from './pages/enseignant/TeacherAccounts';
+import { TeacherEvalResults, TeacherEvals } from './pages/enseignant/TeacherEvals';
 
 /**
  * HashRouter : fonctionne sur n'importe quel hébergement statique gratuit
@@ -67,6 +68,8 @@ function AppForAccount() {
             <Route path="competences" element={<TeacherCompetences />} />
             <Route path="productions" element={<TeacherProductions />} />
             <Route path="comptes" element={<TeacherAccounts />} />
+            <Route path="evaluations" element={<TeacherEvals />} />
+            <Route path="evaluations/:evalId" element={<TeacherEvalResults />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
