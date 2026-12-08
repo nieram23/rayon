@@ -15,7 +15,7 @@ export const CARACTERISER_LES_PRODUITS: EvalDefinition = {
   title: 'Caractériser les produits',
   subtitle: 'Devoir en ligne · Bac Pro MCV',
   durationMinutes: 45,
-  orderBlocks: [6, 2],
+  orderBlocks: [6, 4],
   intro: [
     'Vous effectuez votre PFMP chez Cap Nature, un magasin de sport et de loisirs. Votre tutrice, Mme Leroy, vous confie plusieurs missions.',
     'Lisez bien chaque question. Les questions s’affichent une par une ; vous pouvez revenir sur une question avec les numéros en haut de l’écran. Vos réponses sont enregistrées automatiquement.',
@@ -374,6 +374,120 @@ export const CARACTERISER_LES_PRODUITS: EvalDefinition = {
           prompt:
             'Rédigez un court message (3 à 4 lignes) à Mme Leroy sur les trottinettes (+ 35 % en N) et les skateboards (− 18 % en N, après − 12 % en N−1) de Cap Nature : situez chaque produit dans son cycle de vie et proposez une décision.',
           lines: 5,
+        },
+      ],
+    },
+    {
+      id: 'p9',
+      title: 'Le rayon randonnée',
+      intro: 'Mme Leroy vous confie l’analyse complète du rayon randonnée.',
+      items: [
+        {
+          id: 'b9',
+          kind: 'grid',
+          prompt: 'Classez chaque produit selon les deux critères à la fois.',
+          columns: [
+            { id: 'BD', label: 'Banal et durable' },
+            { id: 'BN', label: 'Banal et non durable' },
+            { id: 'AD', label: 'Anomal et durable' },
+            { id: 'AN', label: 'Anomal et non durable' },
+          ],
+          rows: [
+            { id: 'r1', label: 'Sac de couchage grand froid – 229 €' },
+            { id: 'r2', label: 'Repas lyophilisé – 8,90 €' },
+            { id: 'r3', label: 'Feu d’artifice commandé pour un mariage – 650 €' },
+            { id: 'r4', label: 'Paire de chaussettes de randonnée – 12 €' },
+          ],
+        },
+        {
+          id: 'b10',
+          kind: 'number',
+          prompt: 'Le chiffre d’affaires du rayon randonnée est passé de 48 000 € en N−1 à 44 400 € en N. Calculez le taux d’évolution.',
+          unit: '%',
+          hint: 'Écrivez le signe : par exemple + 12,5 ou − 8.',
+        },
+        {
+          id: 'b11',
+          kind: 'number',
+          prompt: 'Après une hausse de 20 %, le rayon vend 360 gourdes par mois. Combien en vendait-il avant la hausse ?',
+          unit: 'gourdes',
+        },
+        {
+          id: 'b12',
+          kind: 'choice',
+          prompt: 'Une nouvelle lampe frontale se vend à 5 unités le premier mois, 7 le deuxième, 9 le troisième. Quelle décision est la plus adaptée ?',
+          options: [
+            { id: 'a', label: 'La mettre en avant (PLV, démonstration) pour la faire connaître.' },
+            { id: 'b', label: 'La retirer du rayon : elle se vend trop peu.' },
+            { id: 'c', label: 'Lui donner tout de suite la moitié du rayon.' },
+            { id: 'd', label: 'La solder à − 50 % pour écouler le stock.' },
+          ],
+        },
+        {
+          id: 'b13',
+          kind: 'choice',
+          prompt: 'Cap Nature veut devenir LE spécialiste de la randonnée de la région. Quel assortiment doit-il viser pour ce rayon ?',
+          options: [
+            { id: 'a', label: 'Étroit et profond : peu de familles, mais un très grand choix dans chacune.' },
+            { id: 'b', label: 'Large et peu profond : beaucoup de familles, peu de choix dans chacune.' },
+            { id: 'c', label: 'Étroit et peu profond : peu de familles et peu de choix.' },
+            { id: 'd', label: 'Large et profond : tous les sports, avec un grand choix partout.' },
+          ],
+        },
+        {
+          id: 'b16',
+          kind: 'number',
+          prompt: 'Le rayon randonnée compte 6 familles et 540 références. Combien de références compte-t-il en moyenne par famille ?',
+          unit: 'références',
+        },
+      ],
+    },
+    {
+      id: 'p10',
+      title: 'Dernières vérifications',
+      intro: 'Avant la réunion, Mme Leroy vérifie que vous maîtrisez bien le vocabulaire et les calculs.',
+      items: [
+        {
+          id: 'b14',
+          kind: 'multi',
+          prompt: 'Cochez tous les avantages des MDD pour l’enseigne (il peut y en avoir plusieurs).',
+          options: [
+            { id: 'a', label: 'Une marge souvent plus élevée que sur les marques nationales.' },
+            { id: 'b', label: 'Fidéliser les clients : le produit ne se trouve que chez elle.' },
+            { id: 'c', label: 'Elle n’a besoin d’aucun fabricant pour les produire.' },
+            { id: 'd', label: 'Elles sont toujours plus chères que les marques nationales.' },
+          ],
+        },
+        {
+          id: 'b15',
+          kind: 'grid',
+          prompt: 'Que signifie chaque symbole trouvé sur un emballage ?',
+          columns: [
+            { id: 'rec', label: 'Recyclable' },
+            { id: 'pct', label: 'Contient de la matière recyclée' },
+            { id: 'tri', label: 'Indique où trier' },
+            { id: 'nat', label: 'Ne pas jeter dans la nature' },
+          ],
+          rows: [
+            { id: 'r1', label: 'Trois flèches formant un triangle' },
+            { id: 'r2', label: 'Trois flèches formant un triangle, avec « 30 % » au centre' },
+            { id: 'r3', label: 'Une silhouette entourée de flèches, avec un bandeau de consignes' },
+            { id: 'r4', label: 'Un personnage qui jette un déchet dans une poubelle' },
+          ],
+        },
+        {
+          id: 'b17',
+          kind: 'number',
+          prompt: 'Les ventes augmentent de 10 % en N−1, puis encore de 10 % en N. Quel est le taux d’évolution global sur les deux années ?',
+          unit: '%',
+          hint: 'Attention : on n’additionne pas les taux.',
+        },
+        {
+          id: 'b18',
+          kind: 'text',
+          prompt:
+            'Un client hésite à acheter une tente à 189 €. Rédigez deux ou trois phrases pour le rassurer, avec au moins deux arguments ou services différents.',
+          lines: 4,
         },
       ],
     },
