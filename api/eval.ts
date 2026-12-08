@@ -28,6 +28,9 @@ export const COMPETENCES: Record<CompId, string> = {
   VAL: 'C4B.5 · Valoriser les produits et/ou les services',
 };
 
+/** Les critères d'une réponse rédigée totalisent 3 (ou plus) pour une réponse complète. */
+const RUBRIC_SCALE = 3;
+
 interface Criterion {
   label: string;
   re: RegExp;
@@ -45,6 +48,7 @@ export type KeyItem = KeyBody & {
   points: number;
   comp: CompId;
   notion: string;
+  /** Toutes les questions valent 1 : « 10 questions justes sur 19 » ≈ 10/20. */
   /** Partie « attendue » du devoir. Le reste (core: false) est du bonus, sans que l'élève le sache. */
   core: boolean;
   /** Réponse attendue, en clair, pour le professeur. */
@@ -73,60 +77,60 @@ const CARACTERISER: EvalKey = {
   items: {
     // ---------------- Partie 1 · produits
     q1: {
-      kind: 'grid', points: 3, comp: 'VAL', notion: 'banal', core: true,
+      kind: 'grid', points: 1, comp: 'VAL', notion: 'banal', core: true,
       answer: { r1: 'B', r2: 'A', r3: 'B', r4: 'A', r5: 'B', r6: 'A' },
       expected: 'Gourde B · VTT électrique A · Barre B · Montre GPS A · Chaussettes B · Kayak A',
     },
     q2: {
-      kind: 'grid', points: 3, comp: 'VAL', notion: 'durable', core: true,
+      kind: 'grid', points: 1, comp: 'VAL', notion: 'durable', core: true,
       answer: { r1: 'ND', r2: 'D', r3: 'ND', r4: 'D', r5: 'ND', r6: 'D' },
       expected: 'Cartouche ND · Tente D · Crème solaire ND · Raquette D · Gel ND · Casque D',
     },
-    q3: { kind: 'choice', points: 1.5, comp: 'ARG', notion: 'banal', core: true, answer: 'a', options: 4, expected: 'Bien banal : achat fréquent, par habitude' },
+    q3: { kind: 'choice', points: 1, comp: 'ARG', notion: 'banal', core: true, answer: 'a', options: 4, expected: 'Bien banal : achat fréquent, par habitude' },
     q4: {
-      kind: 'multi', points: 2, comp: 'ARG', notion: 'durable', core: true, answer: ['a', 'c'], all: ['a', 'b', 'c', 'd'],
+      kind: 'multi', points: 1, comp: 'ARG', notion: 'durable', core: true, answer: ['a', 'c'], all: ['a', 'b', 'c', 'd'],
       expected: 'Justes : t-shirt durable et banal ; champagne de mariage non durable et anomal',
     },
     // ---------------- Partie 2 · taux
-    q5: { kind: 'number', points: 2, comp: 'MES', notion: 'taux', core: true, answer: 25, tol: 0.15, signHalf: true, expected: '(300 − 240) ÷ 240 × 100 = + 25 %' },
-    q6: { kind: 'number', points: 2, comp: 'MES', notion: 'taux', core: true, answer: -20, tol: 0.15, signHalf: true, expected: '(120 − 150) ÷ 150 × 100 = − 20 %' },
-    q6b: { kind: 'choice', points: 1.5, comp: 'MES', notion: 'taux', core: true, answer: 'a', options: 4, expected: '(40 − 50) ÷ 50 × 100 = − 20 %' },
-    q7: { kind: 'number', points: 2, comp: 'MES', notion: 'taux', core: true, answer: 54600, tol: 1, expected: '52 000 × 1,05 = 54 600 €' },
+    q5: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: true, answer: 25, tol: 0.15, signHalf: true, expected: '(300 − 240) ÷ 240 × 100 = + 25 %' },
+    q6: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: true, answer: -20, tol: 0.15, signHalf: true, expected: '(120 − 150) ÷ 150 × 100 = − 20 %' },
+    q6b: { kind: 'choice', points: 1, comp: 'MES', notion: 'taux', core: true, answer: 'a', options: 4, expected: '(40 − 50) ÷ 50 × 100 = − 20 %' },
+    q7: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: true, answer: 54600, tol: 1, expected: '52 000 × 1,05 = 54 600 €' },
     // ---------------- Partie 3 · cycle de vie
     q8: {
-      kind: 'grid', points: 3, comp: 'MES', notion: 'cycle', core: true,
+      kind: 'grid', points: 1, comp: 'MES', notion: 'cycle', core: true,
       answer: { r1: 'cro', r2: 'mat', r3: 'dec', r4: 'lan' },
       expected: 'Padel croissance · Basket maturité · MP3 déclin · Lunettes connectées lancement',
     },
     q9: {
-      kind: 'grid', points: 3, comp: 'ACT', notion: 'cycle', core: true,
+      kind: 'grid', points: 1, comp: 'ACT', notion: 'cycle', core: true,
       answer: { r1: 'agr', r2: 'main', r3: 'red', r4: 'avant' },
       expected: 'Padel agrandir · Basket maintenir · MP3 réduire et déstocker · Lunettes mettre en avant',
     },
-    q10: { kind: 'choice', points: 1.5, comp: 'MES', notion: 'cycle', core: true, answer: 'a', options: 4, expected: 'Le produit entre en maturité' },
+    q10: { kind: 'choice', points: 1, comp: 'MES', notion: 'cycle', core: true, answer: 'a', options: 4, expected: 'Le produit entre en maturité' },
     // ---------------- Partie 4 · assortiment
-    q11: { kind: 'grid', points: 2, comp: 'VAL', notion: 'assort', core: true, answer: { r1: 'ep', r2: 'lpp' }, expected: 'Glisse Spot étroit et profond · Supérette large et peu profond' },
+    q11: { kind: 'grid', points: 1, comp: 'VAL', notion: 'assort', core: true, answer: { r1: 'ep', r2: 'lpp' }, expected: 'Glisse Spot étroit et profond · Supérette large et peu profond' },
     q12: {
-      kind: 'grid', points: 3, comp: 'ACT', notion: 'assort', core: true,
+      kind: 'grid', points: 1, comp: 'ACT', notion: 'assort', core: true,
       answer: { r1: 'pl', r2: 'pp', r3: 'ml', r4: 'mp' },
       expected: 'Escalade plus large · Coloris plus profond · Nutrition moins large · Marques moins profond',
     },
     // ---------------- Partie 5 · conditionnement
     q13: {
-      kind: 'grid', points: 3, comp: 'VAL', notion: 'cond', core: true,
+      kind: 'grid', points: 1, comp: 'VAL', notion: 'cond', core: true,
       answer: { r1: 'C', r2: 'E', r3: 'P', r4: 'E', r5: 'C', r6: 'P' },
       expected: 'Tube C · Carton de 24 E · Couleurs et logo P · Film du pack E · Flacon C · Forme du flacon P',
     },
-    q14: { kind: 'choice', points: 1.5, comp: 'VAL', notion: 'cond', core: true, answer: 'a', options: 4, expected: "L'étui en carton (la gourde est le produit)" },
+    q14: { kind: 'choice', points: 1, comp: 'VAL', notion: 'cond', core: true, answer: 'a', options: 4, expected: "L'étui en carton (la gourde est le produit)" },
     // ---------------- Partie 6 · marques
     q15: {
-      kind: 'grid', points: 3, comp: 'VAL', notion: 'marque', core: true,
+      kind: 'grid', points: 1, comp: 'VAL', notion: 'marque', core: true,
       answer: { r1: 'mn', r2: 'ens', r3: 'pp', r4: 'prem', r5: 'propre' },
       expected: 'Nordvik MN · MarchéPlus MDD enseigne · Prix Malin premier prix · Terre d’Origine premium · Velika MDD propre',
     },
-    q16: { kind: 'number', points: 2, comp: 'ARG', notion: 'marque', core: true, answer: -25, tol: 0.15, signHalf: true, expected: '(2,70 − 3,60) ÷ 3,60 × 100 = − 25 %' },
+    q16: { kind: 'number', points: 1, comp: 'ARG', notion: 'marque', core: true, answer: -25, tol: 0.15, signHalf: true, expected: '(2,70 − 3,60) ÷ 3,60 × 100 = − 25 %' },
     q17: {
-      kind: 'text', points: 3, comp: 'ARG', notion: 'marque', core: true, minLength: 25,
+      kind: 'text', points: 1, comp: 'ARG', notion: 'marque', core: true, minLength: 25,
       expected: 'Prix plus bas (0,90 € ou 25 % d’économie) ; qualité équivalente (souvent même type de fabricant) ; marque garantie par le magasin. Formulé pour le client.',
       rubric: [
         { label: 'avantage prix / économie', re: /moins cher|économi|economi|prix (plus |moins )?bas|0[,.]9|90 ?(c|centimes)|25 ?%|petit prix|budget/i, pts: 1.5 },
@@ -136,11 +140,11 @@ const CARACTERISER: EvalKey = {
       ],
     },
     // ---------------- Partie 7 · (bonus, invisible pour l'élève)
-    b1: { kind: 'choice', points: 1.5, comp: 'MES', notion: 'taux', core: false, answer: 'a', options: 4, expected: 'Soustraction inversée : (92 − 80) ÷ 80 × 100 = + 15 %' },
-    q12b: { kind: 'number', points: 1.5, comp: 'VAL', notion: 'assort', core: true, answer: 24, tol: 0, expected: '4 coloris × 6 tailles = 24 références' },
-    b3: { kind: 'choice', points: 1.5, comp: 'VAL', notion: 'cond', core: false, answer: 'a', options: 4, expected: 'Point vert : participation financière à la collecte, pas « recyclable »' },
+    b1: { kind: 'choice', points: 1, comp: 'MES', notion: 'taux', core: false, answer: 'a', options: 4, expected: 'Soustraction inversée : (92 − 80) ÷ 80 × 100 = + 15 %' },
+    q12b: { kind: 'number', points: 1, comp: 'VAL', notion: 'assort', core: true, answer: 24, tol: 0, expected: '4 coloris × 6 tailles = 24 références' },
+    b3: { kind: 'choice', points: 1, comp: 'VAL', notion: 'cond', core: false, answer: 'a', options: 4, expected: 'Point vert : participation financière à la collecte, pas « recyclable »' },
     b4: {
-      kind: 'text', points: 3, comp: 'ACT', notion: 'cycle', core: false, minLength: 20,
+      kind: 'text', points: 1, comp: 'ACT', notion: 'cycle', core: false, minLength: 20,
       expected: 'Déclin (− 25 % puis − 30 %). Actions : déstocker (promotion, soldes), réduire la place en rayon, arrêter les commandes / retirer le produit.',
       rubric: [
         { label: 'phase de déclin', re: /d[ée]clin/i, pts: 0.75 },
@@ -150,10 +154,10 @@ const CARACTERISER: EvalKey = {
       ],
     },
     // ---------------- Partie 8 · (bonus)
-    b5: { kind: 'number', points: 2, comp: 'MES', notion: 'taux', core: false, answer: 8, tol: 0.15, signHalf: true, expected: '1,20 × 0,90 = 1,08 → + 8 %' },
-    b6: { kind: 'number', points: 2, comp: 'MES', notion: 'taux', core: false, answer: 25, tol: 0.15, expected: '1 ÷ 0,80 = 1,25 → + 25 %' },
+    b5: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: false, answer: 8, tol: 0.15, signHalf: true, expected: '1,20 × 0,90 = 1,08 → + 8 %' },
+    b6: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: false, answer: 25, tol: 0.15, expected: '1 ÷ 0,80 = 1,25 → + 25 %' },
     b7: {
-      kind: 'text', points: 3, comp: 'VAL', notion: 'cond', core: false, minLength: 20,
+      kind: 'text', points: 1, comp: 'VAL', notion: 'cond', core: false, minLength: 20,
       expected: 'Deux éléments de packaging cohérents avec « nature / écologie » : couleurs (vert…), logo, photo de nature, mention écologique, matière recyclée…',
       rubric: [
         { label: 'couleurs', re: /couleur|vert|bleu|marron|beige|blanc|noir|orange|jaune|rouge/i, pts: 0.75 },
@@ -163,7 +167,7 @@ const CARACTERISER: EvalKey = {
       ],
     },
     b8: {
-      kind: 'text', points: 3, comp: 'ACT', notion: 'cycle', core: false, minLength: 25,
+      kind: 'text', points: 1, comp: 'ACT', notion: 'cycle', core: false, minLength: 25,
       expected: 'Trottinettes + 35 % : croissance → agrandir la place, éviter les ruptures. Skateboards − 12 % puis − 18 % : déclin → réduire la place, déstocker.',
       rubric: [
         { label: 'trottinettes en croissance', re: /croissance/i, pts: 0.75 },
@@ -174,27 +178,27 @@ const CARACTERISER: EvalKey = {
     },
     // ---------------- Parties 9 et 10 · (bonus)
     b9: {
-      kind: 'grid', points: 2, comp: 'VAL', notion: 'banal', core: false,
+      kind: 'grid', points: 1, comp: 'VAL', notion: 'banal', core: false,
       answer: { r1: 'AD', r2: 'BN', r3: 'AN', r4: 'BD' },
       expected: 'Sac de couchage anomal et durable · Lyophilisé banal et non durable · Feu d’artifice anomal et non durable · Chaussettes banal et durable',
     },
-    b10: { kind: 'number', points: 2, comp: 'MES', notion: 'taux', core: false, answer: -7.5, tol: 0.15, signHalf: true, expected: '(44 400 − 48 000) ÷ 48 000 × 100 = − 7,5 %' },
-    b11: { kind: 'number', points: 2, comp: 'MES', notion: 'taux', core: false, answer: 300, tol: 0, expected: '360 ÷ 1,20 = 300 gourdes' },
-    b12: { kind: 'choice', points: 1.5, comp: 'ACT', notion: 'cycle', core: false, answer: 'a', options: 4, expected: 'Lancement : mettre en avant pour faire connaître' },
-    b13: { kind: 'choice', points: 1.5, comp: 'VAL', notion: 'assort', core: false, answer: 'a', options: 4, expected: 'Spécialiste : étroit et profond' },
-    b16: { kind: 'number', points: 1.5, comp: 'VAL', notion: 'assort', core: false, answer: 90, tol: 0, expected: '540 ÷ 6 = 90 références par famille' },
+    b10: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: false, answer: -7.5, tol: 0.15, signHalf: true, expected: '(44 400 − 48 000) ÷ 48 000 × 100 = − 7,5 %' },
+    b11: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: false, answer: 300, tol: 0, expected: '360 ÷ 1,20 = 300 gourdes' },
+    b12: { kind: 'choice', points: 1, comp: 'ACT', notion: 'cycle', core: false, answer: 'a', options: 4, expected: 'Lancement : mettre en avant pour faire connaître' },
+    b13: { kind: 'choice', points: 1, comp: 'VAL', notion: 'assort', core: false, answer: 'a', options: 4, expected: 'Spécialiste : étroit et profond' },
+    b16: { kind: 'number', points: 1, comp: 'VAL', notion: 'assort', core: false, answer: 90, tol: 0, expected: '540 ÷ 6 = 90 références par famille' },
     b14: {
-      kind: 'multi', points: 2, comp: 'ARG', notion: 'marque', core: false, answer: ['a', 'b'], all: ['a', 'b', 'c', 'd'],
+      kind: 'multi', points: 1, comp: 'ARG', notion: 'marque', core: false, answer: ['a', 'b'], all: ['a', 'b', 'c', 'd'],
       expected: 'Justes : marge plus élevée ; fidélisation',
     },
     b15: {
-      kind: 'grid', points: 2, comp: 'VAL', notion: 'cond', core: false,
+      kind: 'grid', points: 1, comp: 'VAL', notion: 'cond', core: false,
       answer: { r1: 'rec', r2: 'pct', r3: 'tri', r4: 'nat' },
       expected: 'Möbius recyclable · Möbius % matière recyclée · Triman + Info-tri où trier · Tidy Man ne pas jeter dans la nature',
     },
-    b17: { kind: 'number', points: 2, comp: 'MES', notion: 'taux', core: false, answer: 21, tol: 0.15, signHalf: true, expected: '1,10 × 1,10 = 1,21 → + 21 %' },
+    b17: { kind: 'number', points: 1, comp: 'MES', notion: 'taux', core: false, answer: 21, tol: 0.15, signHalf: true, expected: '1,10 × 1,10 = 1,21 → + 21 %' },
     b18: {
-      kind: 'text', points: 3, comp: 'ARG', notion: 'banal', core: false, minLength: 25,
+      kind: 'text', points: 1, comp: 'ARG', notion: 'banal', core: false, minLength: 25,
       expected: 'Bien anomal : rassurer par au moins deux arguments ou services (garantie, essai / montage en magasin, conseil, qualité : imperméable, légère…, paiement en plusieurs fois, échange / retour).',
       rubric: [
         { label: 'garantie / retour', re: /garanti|SAV|service apr[èe]s|[ée]chang|retour|rembours|satisfait/i, pts: 1 },
@@ -314,15 +318,15 @@ function scoreItem(k: KeyItem, a: unknown): { ratio: number; matched?: string[] 
       if (t.trim().length < (k.minLength ?? 10)) return { ratio: 0, matched: [] };
       const hit = k.rubric.filter((c) => c.re.test(t));
       const pts = hit.reduce((s, c) => s + c.pts, 0);
-      return { ratio: Math.min(1, pts / k.points), matched: hit.map((c) => c.label) };
+      // Barème des critères sur 3 : la réponse complète vaut la question entière.
+      return { ratio: Math.min(1, pts / RUBRIC_SCALE), matched: hit.map((c) => c.label) };
     }
   }
 }
 
 /**
  * Note sur 20 :
- *   14 × maîtrise (points obtenus sur la partie attendue, les questions non traitées comptent 0)
- * +  6 × justesse² × √couverture (soin des réponses données ; un élève lent mais juste en garde l'essentiel)
+ *   20 × maîtrise (points obtenus sur les questions de base ; non traitée = 0 : la moitié juste = 10/20)
  * +  3 × réussite du bonus × justesse² (le bonus ne rapporte vraiment qu'à qui répond juste)
  * plafonnée à 20.
  */
@@ -361,7 +365,7 @@ export function gradeSubmission(key: EvalKey, answers: Answers, overrides: Recor
   const coverage = coreMax ? coreAttemptedMax / coreMax : 0;
   const precision = attemptedMax ? attemptedEarned / attemptedMax : 0;
   const bonusRatio = bonusMax ? bonusEarned / bonusMax : 0;
-  const noteExact = Math.min(20, 14 * mastery + 6 * precision * precision * Math.sqrt(coverage) + 3 * bonusRatio * precision * precision);
+  const noteExact = Math.min(20, 20 * mastery + 3 * bonusRatio * precision * precision);
 
   // Notions : deux questions de forme différente vérifient chaque notion.
   const notions: Record<string, NotionStatus> = {};
